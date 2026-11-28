@@ -66,46 +66,85 @@ def nice_date(iso: str, fmt="%b %-d, %Y") -> str:
 STYLE = """
 :root{--bg:#0a0a0f;--panel:#12121a;--line:rgba(255,255,255,.08);--text:#e0e0e0;--muted:#8a8a96;--red:#c41e3a;--chip:#1c1c27}
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;line-height:1.5}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;line-height:1.55;-webkit-tap-highlight-color:transparent}
 a{color:inherit}
-.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
-.header{text-align:center;padding:2.5rem 1rem 1.5rem;border-bottom:1px solid var(--line)}
-.logo{font-size:2.2rem;font-weight:700;letter-spacing:-.5px;text-decoration:none}
+a,button,input,select,label{touch-action:manipulation}
+button,input,select{font-family:system-ui,-apple-system,sans-serif}
+:focus-visible{outline:2px solid #ff5b52;outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:0;background:var(--red);color:#fff;padding:.6rem 1rem;font-family:system-ui,sans-serif;z-index:20}
+.skip:focus{left:max(8px,env(safe-area-inset-left))}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.header{text-align:center;padding:calc(2.5rem + env(safe-area-inset-top)) 1rem 1.5rem;border-bottom:1px solid var(--line)}
+.logo{font-size:2.2rem;font-weight:700;letter-spacing:-.025em;line-height:1.1;text-decoration:none}
 .logo span{color:var(--red)}
 .tagline{color:var(--muted);font-size:.95rem;margin-top:.4rem;font-style:italic}
-.nav{display:flex;gap:1.2rem;justify-content:center;margin-top:1rem;font-size:.9rem}
-.nav a{color:var(--muted);text-decoration:none}.nav a:hover{color:var(--text)}
-.footer{text-align:center;padding:2rem;color:#555;font-size:.8rem;margin-top:3rem;border-top:1px solid var(--line)}
+.nav{display:flex;gap:.4rem;justify-content:center;margin-top:.6rem;font-size:.9rem}
+.nav a{color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 .6rem;border-radius:8px}
+.nav a[aria-current]{color:var(--text)}
+.footer{text-align:center;padding:2rem 2rem calc(2rem + env(safe-area-inset-bottom));color:#777;font-size:.8rem;margin-top:3rem;border-top:1px solid var(--line)}
 .chip{display:inline-block;font-family:system-ui,sans-serif;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:.15rem .5rem;border-radius:999px;background:var(--chip);color:var(--muted);white-space:nowrap;text-decoration:none}
+a.chip{transition:transform 100ms ease-out,background-color 100ms ease-out}
+a.chip:active{transform:scale(.96);background:#2a2a38;color:var(--text)}
+@media (pointer:coarse){a.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 .9rem;font-size:.75rem}.tags,.mtg .tags{gap:.5rem}}
+@media (hover:hover){.nav a:hover{color:var(--text)}a.chip:hover{color:var(--text)}}
+.tnum,.t,.dnum,.line .d{font-variant-numeric:tabular-nums}
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 .9rem;border-radius:999px;background:rgba(28,28,39,.8);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border:1px solid rgba(255,255,255,.12);color:var(--text);font-family:system-ui,sans-serif;font-size:.85rem;text-decoration:none;opacity:0;pointer-events:none;transition:opacity 160ms ease-out,transform 100ms ease-out}
+.totop.on{opacity:1;pointer-events:auto}
+.totop:active{transform:scale(.96)}
+@keyframes cw-in{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes cw-fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-name:cw-fade!important}a.chip:active,.totop:active{transform:none}}
+@media (prefers-reduced-transparency:reduce){.totop{background:#1c1c27;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){:root{--muted:#c0c0cc;--line:rgba(255,255,255,.35)}.chip{border:1px solid rgba(255,255,255,.5)}.totop{background:#1c1c27;border-color:#aaa;-webkit-backdrop-filter:none;backdrop-filter:none}}
 .chip.type{color:#fff;background:#2a2a38}
 .chip.workshop{background:#24415f}.chip.special{background:#5a3b16}.chip.combined{background:#2f3d57}.chip.budget{background:#3d2f57}.chip.bida{background:#2f4a3a}.chip.retreat{background:#4a3a2f}
 .chip.s-log{background:var(--red);color:#fff}.chip.s-page{background:#3a1d24;color:#f2b8c2}.chip.s-video{background:#22222e}.chip.s-none{background:transparent;border:1px solid var(--line)}
 .sans{font-family:system-ui,-apple-system,sans-serif}
-h1{font-size:1.9rem;line-height:1.2;margin:2rem 0 .5rem}
-h2{font-size:1.25rem;margin:2rem 0 .8rem;padding-bottom:.4rem;border-bottom:1px solid var(--line)}
+h1{font-size:1.9rem;line-height:1.15;letter-spacing:-.02em;margin:2rem 0 .5rem}
+h2{font-size:1.25rem;line-height:1.25;letter-spacing:-.01em;margin:2rem 0 .8rem;padding-bottom:.4rem;border-bottom:1px solid var(--line)}
 .muted{color:var(--muted)}
 .small{font-size:.85rem}
 """
 
 
-def shell(title: str, body: str, desc: str = "", extra_head: str = "") -> str:
+SHELL_JS = """
+(function(){
+  var b=document.querySelector('.totop');if(!b)return;
+  var on=false;
+  function f(){var s=window.scrollY>window.innerHeight*1.5;if(s!==on){on=s;b.classList.toggle('on',s);}}
+  window.addEventListener('scroll',f,{passive:true});f();
+})();
+"""
+
+
+def shell(title: str, body: str, desc: str = "", extra_head: str = "", nav: str = "") -> str:
+    def nav_link(href, label, key):
+        cur = ' aria-current="page"' if key == nav else ""
+        return f'<a href="{href}"{cur}>{label}</a>'
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <style>{STYLE}{extra_head}</style>
 </head>
 <body>
-<div class="header">
+<a class="skip" href="#main">Skip to content</a>
+<div class="header" id="top">
   <a class="logo" href="/">Council<span>Watch</span></a>
   <div class="tagline">Watching the meetings so you don't have to, College Park, GA</div>
-  <div class="nav sans"><a href="/">Meetings</a><a href="/topics/">Topics</a><a href="/countdown/">The Countdown</a></div>
+  <nav class="nav sans" aria-label="Site">{nav_link("/", "Meetings", "meetings")}{nav_link("/topics/", "Topics", "topics")}{nav_link("/countdown/", "The Countdown", "")}</nav>
 </div>
+<main id="main">
 {body}
+</main>
+<a class="totop" href="#top" aria-label="Back to top">&uarr; Top</a>
 <div class="footer">CouncilWatch.app, civic accountability through transparency</div>
+<script>{SHELL_JS}</script>
 </body>
 </html>
 """
@@ -176,16 +215,40 @@ def meeting_href(r):
 
 HOME_CSS = """
 .featured{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin:1.5rem 0}
-.feat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;text-decoration:none}
-.feat h3{color:#ff5b52;font-size:1.1rem}
-.tools{position:sticky;top:0;z-index:5;background:rgba(10,10,15,.96);padding:.8rem 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
-.tools input,.tools select{font:inherit;font-size:.9rem;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:.45rem .6rem}
+.feat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;text-decoration:none;transition:transform 100ms ease-out,background-color 100ms ease-out}
+.feat:active{transform:scale(.985);background:#181822}
+.feat h3{color:#ff5b52;font-size:1.1rem;letter-spacing:-.01em}
+.tools-edge{height:1px}
+.tools{position:sticky;top:0;z-index:5;margin:0 -16px;padding:calc(.7rem + env(safe-area-inset-top)) 16px .7rem;background:rgba(10,10,15,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tools{background:rgba(10,10,15,.97)}}
+.tools::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:linear-gradient(rgba(10,10,15,.55),rgba(10,10,15,0));pointer-events:none;opacity:0;transition:opacity 160ms ease-out}
+.tools.stuck::after{opacity:1}
+.tools input,.tools select,.fbtn,.fclear{font-size:1rem;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:0 .75rem;min-height:44px}
 .tools input{flex:1 1 220px;min-width:0}
 .tools select{flex:0 1 auto;max-width:100%}
+.fbtn,.fclear{cursor:pointer;font-weight:600;transition:transform 100ms ease-out,background-color 100ms ease-out}
+.fbtn:active,.fclear:active{transform:scale(.97);background:#1c1c27}
+.fbtn{display:none}
+.fbtn[aria-expanded="true"]{background:#22222e;border-color:rgba(255,255,255,.2)}
+.fclear{background:transparent;color:var(--muted)}
+.fpanel{display:contents}
 .counts{font-size:.8rem;color:var(--muted);width:100%}
 #results{margin:1rem 0}
+#results .msg{padding:1rem 0;color:var(--muted);font-family:system-ui,sans-serif;font-size:.9rem}
 #results .hit{padding:.6rem 0;border-bottom:1px solid var(--line)}
-#results .hit a.t{color:var(--red);font-weight:700;font-family:system-ui,sans-serif;font-size:.85rem;text-decoration:none;margin-right:.4rem}
+#results .hit a.t{color:var(--red);font-weight:700;font-family:system-ui,sans-serif;font-size:.85rem;text-decoration:none;margin-right:.4rem;display:inline-flex;align-items:center;min-height:44px}
+#results .hit a{text-decoration:none}
+#results .hit a:active,.mtg a.title:active{opacity:.65}
+@media (max-width:640px){
+  .fbtn{display:inline-flex;align-items:center;gap:.4rem;flex:0 0 auto}
+  .tools input{flex:1 1 0}
+  .fpanel{display:none;width:100%;flex-wrap:wrap;gap:.5rem;transform-origin:top right}
+  .fpanel.open{display:flex;animation:cw-in 160ms ease-out}
+  .fpanel select{flex:1 1 calc(50% - .25rem);min-width:0}
+  .fpanel .fclear{flex:1 1 100%}
+}
+@media (prefers-reduced-transparency:reduce){.tools{background:rgba(10,10,15,.98);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){.tools{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid #aaa}.tools::after{display:none}}
 .month{margin-top:2rem}
 .month>h2{font-size:1rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .day{display:grid;grid-template-columns:4.2rem 1fr;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line)}
@@ -195,8 +258,8 @@ HOME_CSS = """
 .mtg{margin-bottom:.9rem}
 .mtg:last-child{margin-bottom:0}
 .mtg .top{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-bottom:.3rem}
-.mtg a.title{font-size:1.05rem;text-decoration:none}
-.mtg a.title:hover{text-decoration:underline}
+.mtg a.title{font-size:1.05rem;line-height:1.35;text-decoration:none;display:inline-block;padding:.35rem 0;transition:opacity 100ms ease-out}
+@media (hover:hover){.mtg a.title:hover{text-decoration:underline}}
 .mtg ul{margin:.3rem 0 .3rem 1.1rem;color:#c8c8d0;font-size:.92rem}
 .mtg li{margin:.15rem 0}
 .mtg .tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.35rem}
@@ -208,11 +271,23 @@ HOME_JS = """
 (function(){
   var q=document.getElementById('q'),fy=document.getElementById('fy'),ft=document.getElementById('ft'),
       fg=document.getElementById('fg'),fs=document.getElementById('fs'),res=document.getElementById('results'),
-      counts=document.getElementById('counts'),idx=null;
+      counts=document.getElementById('counts'),fbtn=document.getElementById('fbtn'),fpanel=document.getElementById('fpanel'),
+      fclear=document.getElementById('fclear'),tools=document.querySelector('.tools'),idx=null,loading=null;
   var mtgs=[].slice.call(document.querySelectorAll('.mtg'));
+  var sel={y:fy,t:ft,g:fg,c:fs};
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function saveUrl(){
+    try{
+      var p=new URLSearchParams();
+      if(q.value.trim())p.set('q',q.value.trim());
+      Object.keys(sel).forEach(function(k){if(sel[k].value)p.set(k,sel[k].value);});
+      var s=p.toString();
+      history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash);
+    }catch(e){}
+  }
   function filter(){
-    var n=0;
+    var n=0,active=0;
+    Object.keys(sel).forEach(function(k){if(sel[k].value)active++;});
     mtgs.forEach(function(m){
       var t=m.dataset.type;
       var ok=(!fy.value||m.dataset.year===fy.value)
@@ -223,25 +298,53 @@ HOME_JS = """
     });
     document.querySelectorAll('.day').forEach(function(d){d.classList.toggle('hidden',!d.querySelector('.mtg:not(.hidden)'));});
     document.querySelectorAll('.month').forEach(function(s){s.classList.toggle('hidden',!s.querySelector('.day:not(.hidden)'));});
-    counts.textContent=n+' meetings shown';
+    counts.textContent=active?(n+(n===1?' meeting matches':' meetings match')+' your filters'):counts.dataset.all;
+    fbtn.textContent=active?'Filters ('+active+')':'Filters';
+    fclear.classList.toggle('hidden',!active);
   }
+  function load(){
+    if(idx)return Promise.resolve(idx);
+    if(!loading)loading=fetch('/data/search.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(j){idx=j;return j;},function(e){loading=null;throw e;});
+    return loading;
+  }
+  function show(h){res.innerHTML=h;res.classList.remove('hidden');}
   function search(){
     var t=q.value.trim().toLowerCase();
+    saveUrl();
     if(t.length<3){res.classList.add('hidden');res.innerHTML='';return;}
-    function run(){
+    if(!idx)show('<div class="msg">Loading every topic...</div>');
+    load().then(function(){
+      if(q.value.trim().toLowerCase()!==t)return;
       var words=t.split(/\\s+/);
       var hits=idx.filter(function(r){return words.every(function(w){return r.s.indexOf(w)>-1;});}).slice(0,60);
-      res.innerHTML='<h2>'+hits.length+(hits.length===60?'+':'')+' moments match</h2>'+hits.map(function(r){
+      if(!hits.length){show('<div class="msg">No moments match \\u201c'+esc(q.value.trim())+'\\u201d. Try fewer words or another spelling.</div>');return;}
+      show('<h2>'+hits.length+(hits.length===60?'+':'')+(hits.length===1?' moment matches':' moments match')+'</h2>'+hits.map(function(r){
         return '<div class="hit"><a class="t" href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.time)+'</a>'+
           '<a href="/m/'+esc(r.m)+'/">'+esc(r.d)+', '+esc(r.k)+'</a><div><strong>'+esc(r.topic)+'</strong>: '+esc(r.what)+'</div></div>';
-      }).join('');
-      res.classList.remove('hidden');
-    }
-    if(idx)return run();
-    fetch('/data/search.json').then(function(r){return r.json();}).then(function(j){idx=j;run();});
+      }).join(''));
+    },function(){show('<div class="msg">Search could not load. Check your connection and try again.</div>');});
   }
-  [fy,ft,fg,fs].forEach(function(e){e.addEventListener('change',filter);});
-  var tm;q.addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(search,200);});
+  Object.keys(sel).forEach(function(k){sel[k].addEventListener('change',function(){filter();saveUrl();});});
+  var tm;q.addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(search,150);});
+  q.addEventListener('focus',function(){load().catch(function(){});},{once:true});
+  fbtn.addEventListener('click',function(){
+    var open=fbtn.getAttribute('aria-expanded')!=='true';
+    fbtn.setAttribute('aria-expanded',open);fpanel.classList.toggle('open',open);
+    if(open)fy.focus();
+  });
+  fclear.addEventListener('click',function(){Object.keys(sel).forEach(function(k){sel[k].value='';});filter();saveUrl();q.focus();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&fpanel.classList.contains('open')){fbtn.click();fbtn.focus();}});
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(e){tools.classList.toggle('stuck',!e[0].isIntersecting);}).observe(document.querySelector('.tools-edge'));
+  }
+  try{
+    var p=new URLSearchParams(location.search);
+    Object.keys(sel).forEach(function(k){var v=p.get(k);if(v&&[].some.call(sel[k].options,function(o){return o.value===v;}))sel[k].value=v;});
+    if(p.get('q')){q.value=p.get('q');}
+  }catch(e){}
+  filter();
+  if(q.value)search();
 })();
 """
 
@@ -295,51 +398,93 @@ def home(types, rows, logs) -> str:
     type_opts = "".join(f'<option value="{k}">{esc(v)}</option>' for k, v in types.items())
     year_opts = "".join(f'<option value="{y}">{y}</option>' for y in years)
     tag_opts = "".join(f'<option value="{esc(t)}">{esc(t)}</option>' for t in all_tags)
+    all_counts = f"{len(shown)} meetings, {n_log} with a full log, {n_missing} not covered yet"
 
     body = f"""<div class="wrap">
 <div class="featured">
   <a class="feat" href="/countdown/"><h3>The Countdown</h3><div class="muted">College Park Election Day, 2027</div></a>
 </div>
+<div class="tools-edge" aria-hidden="true"></div>
 <div class="tools sans" role="search">
-  <input id="q" type="search" placeholder="Search every topic: Six West, piggyback, Denmark..." aria-label="Search every topic">
+  <input id="q" type="search" placeholder="Search every topic: Six West, Denmark..." aria-label="Search every topic" enterkeyhint="search" autocomplete="off">
+  <button type="button" class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fpanel">Filters</button>
+  <div class="fpanel" id="fpanel">
   <select id="fy" aria-label="Year"><option value="">All years</option>{year_opts}</select>
   <select id="ft" aria-label="Meeting type"><option value="">All meetings</option>{type_opts}</select>
   <select id="fg" aria-label="Topic"><option value="">All topics</option>{tag_opts}</select>
   <select id="fs" aria-label="Coverage"><option value="">Any coverage</option><option value="s-log">Full log</option><option value="s-page">Findings page</option><option value="s-video">Video only</option><option value="s-none">Not covered yet</option></select>
-  <div class="counts" id="counts">{len(shown)} meetings, {n_log} with a full log, {n_missing} not covered yet</div>
+  <button type="button" class="fclear hidden" id="fclear">Clear filters</button>
+  </div>
+  <div class="counts" id="counts" aria-live="polite" data-all="{all_counts}">{all_counts}</div>
 </div>
-<div id="results" class="hidden"></div>
+<div id="results" class="hidden" aria-live="polite"></div>
 <div id="timeline">{"".join(parts)}</div>
 </div>
 <script>{HOME_JS}</script>"""
     return shell("Council Watch: College Park, GA", body,
                  "Every College Park, GA council meeting, workshop and special meeting, with what happened and where to find it.",
-                 extra_head=HOME_CSS)
+                 extra_head=HOME_CSS, nav="meetings")
 
 
 # ---------- meeting pages ----------
 
 MEET_CSS = """
 .docs{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
-.docs a{font-family:system-ui,sans-serif;font-size:.85rem;text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:.45rem .7rem}
-.docs a:hover{border-color:#444}
+.docs a{font-family:system-ui,sans-serif;font-size:.85rem;text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:0 .8rem;min-height:44px;display:inline-flex;align-items:center;transition:transform 100ms ease-out,background-color 100ms ease-out}
+.docs a:active{transform:scale(.97);background:#1c1c27}
+@media (hover:hover){.docs a:hover{border-color:#444}}
+.secnav{position:sticky;top:0;z-index:5;margin:1rem -16px 0;padding:env(safe-area-inset-top) 16px 0;background:rgba(10,10,15,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.secnav{background:rgba(10,10,15,.97)}}
+.secnav::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:linear-gradient(rgba(10,10,15,.55),rgba(10,10,15,0));pointer-events:none}
+.secnav ul{display:flex;gap:.25rem;list-style:none;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;font-family:system-ui,sans-serif;font-size:.85rem}
+.secnav ul::-webkit-scrollbar{display:none}
+.secnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 .75rem;white-space:nowrap;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent;transition:color 100ms ease-out,border-color 100ms ease-out}
+.secnav a:active{color:var(--text)}
+.secnav a[aria-current="true"]{color:var(--text);border-bottom-color:var(--red)}
+h2[id]{scroll-margin-top:calc(3.5rem + env(safe-area-inset-top))}
+@media (prefers-reduced-transparency:reduce){.secnav{background:rgba(10,10,15,.98);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){.secnav{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid #aaa}.secnav::after{display:none}}
 .caveat{background:#17141b;border-left:3px solid var(--red);padding:.7rem 1rem;font-size:.85rem;color:#bbb;margin:1rem 0}
 .jump{columns:2 300px;column-gap:2rem;font-size:.9rem;list-style:none}
-.jump li{break-inside:avoid;padding:.2rem 0}
-.jump a.t{font-family:system-ui,sans-serif;color:var(--red);font-weight:700;font-size:.8rem;text-decoration:none;display:inline-block;min-width:4.2rem}
-.jump a.i{text-decoration:none;color:#ccc}.jump a.i:hover{color:#fff;text-decoration:underline}
+.jump li{break-inside:avoid;display:flex;align-items:baseline;gap:.3rem}
+.jump a{display:inline-flex;align-items:center;min-height:36px;padding:.2rem 0;transition:opacity 100ms ease-out}
+.jump a:active{opacity:.65}
+.jump a.t{font-family:system-ui,sans-serif;color:var(--red);font-weight:700;font-size:.8rem;text-decoration:none;min-width:4.2rem;flex:0 0 auto}
+.jump a.i{text-decoration:none;color:#ccc;line-height:1.35}
+@media (hover:hover){.jump a.i:hover{color:#fff;text-decoration:underline}}
+@media (pointer:coarse){.jump a{min-height:44px}}
 .glance li,.plain li{margin:.4rem 0 .4rem 1.1rem}
-.row{border-top:1px solid var(--line);padding:.9rem 0;scroll-margin-top:1rem}
+.row{border-top:1px solid var(--line);padding:.9rem 0;scroll-margin-top:calc(3.5rem + env(safe-area-inset-top))}
 .row:target{background:#16161f}
 .row .rt{display:flex;gap:.6rem;align-items:baseline;flex-wrap:wrap}
-.row .rt a.t{font-family:system-ui,sans-serif;color:var(--red);font-weight:700;font-size:.85rem;text-decoration:none}
+.row .rt a.t{font-family:system-ui,sans-serif;color:var(--red);font-weight:700;font-size:.85rem;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.row .rt a.t:active{opacity:.65}
 .row .rt b{font-size:1rem}
 .row .who{font-size:.8rem;color:var(--muted);font-family:system-ui,sans-serif;margin:.2rem 0}
 .row .what{font-size:.95rem;color:#d4d4dc}
 .row .out{font-family:system-ui,sans-serif;font-size:.8rem;margin-top:.3rem;color:#f2b8c2}
 .tags{display:flex;flex-wrap:wrap;gap:.35rem}
-.related a{display:block;padding:.4rem 0;text-decoration:none;border-bottom:1px solid var(--line)}
+.related a{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem;min-height:44px;padding:.3rem 0;text-decoration:none;border-bottom:1px solid var(--line)}
+.related a:active{opacity:.65}
 a{overflow-wrap:anywhere}
+"""
+
+MEET_JS = """
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.secnav a'));
+  if(!links.length||!('IntersectionObserver' in window))return;
+  var secs=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function mark(i){links.forEach(function(a,j){if(j===i)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});
+    var a=links[i];if(a&&a.scrollIntoView&&a.parentNode.parentNode.scrollWidth>a.parentNode.parentNode.clientWidth){
+      var ul=a.parentNode.parentNode;ul.scrollLeft=a.parentNode.offsetLeft-ul.clientWidth/3;}}
+  function update(){
+    var y=window.innerHeight*0.3,cur=-1;
+    secs.forEach(function(s,i){if(s&&s.getBoundingClientRect().top<y)cur=i;});
+    mark(cur);
+  }
+  var tick=false;window.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(function(){tick=false;update();});}},{passive:true});
+  update();
+})();
 """
 
 LINK_LABELS = (("agenda", "City agenda"), ("packet", "Agenda packet"), ("minutes", "Minutes"),
@@ -397,29 +542,34 @@ def meeting_page(r, types, logs) -> str:
     votes = "".join(f"<li>{inline(v)}</li>" for v in lg["votes"]) or "<li class='muted'>No votes captured.</li>"
     money = "".join(f"<li>{inline(v)}</li>" for v in lg["money"]) or "<li class='muted'>None captured.</li>"
     tagchips = "".join(f'<a class="chip" href="/topics/{slugify(t)}/">{esc(t)}</a>' for t in lg["tags"])
+    sections = [("glance", "At a glance"), ("jump", "Jump to"), ("topics", f'Every topic ({len(lg["topics"])})'),
+                ("votes", "Votes"), ("money", "Money"), ("tags", "Topics")] + ([("related", "Related")] if related else [])
+    secnav = "".join(f'<li><a href="#{k}">{esc(v)}</a></li>' for k, v in sections)
     body = f"""<div class="wrap">
 <div class="sans small muted" style="margin-top:1.5rem"><a href="/">Meetings</a> / {nice_date(r["date"], "%Y")}</div>
 <h1>{esc(h)}</h1>
 <div class="muted">{esc(body_name)}{(" · " + esc(lg["length"])) if lg.get("length") else ""}</div>
 <div class="docs">{"".join(docs)}</div>
 <div class="caveat">{esc(caveat)}{notes}</div>
-<h2>At a glance</h2>
+<nav class="secnav" aria-label="On this page"><ul>{secnav}</ul></nav>
+<h2 id="glance">At a glance</h2>
 <ul class="glance">{"".join(f"<li>{inline(g)}</li>" for g in lg["glance"])}</ul>
-<h2>Jump to a topic ({len(lg["topics"])})</h2>
+<h2 id="jump">Jump to a topic ({len(lg["topics"])})</h2>
 <ul class="jump">{jump}</ul>
-<h2>Every topic, in order</h2>
+<h2 id="topics">Every topic, in order</h2>
 {rows_html}
-<h2>Votes</h2>
+<h2 id="votes">Votes</h2>
 <ul class="plain">{votes}</ul>
-<h2>Money mentioned</h2>
+<h2 id="money">Money mentioned</h2>
 <ul class="plain">{money}</ul>
-<h2>Topics</h2>
+<h2 id="tags">Topics</h2>
 <div class="tags">{tagchips}</div>
-{('<h2>Related meetings</h2><div class="related">' + related + '</div>') if related else ''}
-</div>"""
+{('<h2 id="related">Related meetings</h2><div class="related">' + related + '</div>') if related else ''}
+</div>
+<script>{MEET_JS}</script>"""
     return shell(f"{h} | Council Watch", body,
                  f"Every topic from the {h} College Park meeting, each linked to its moment in the video.",
-                 extra_head=MEET_CSS)
+                 extra_head=MEET_CSS, nav="meetings")
 
 
 # ---------- topic pages ----------
@@ -427,11 +577,13 @@ def meeting_page(r, types, logs) -> str:
 TOPIC_CSS = """
 .line{display:grid;grid-template-columns:7.5rem 1fr;gap:1rem;padding:.8rem 0;border-top:1px solid var(--line)}
 .line .d{font-family:system-ui,sans-serif;font-size:.85rem}
-.line .d a{text-decoration:none;color:var(--red);font-weight:700}
+.line .d a{text-decoration:none;color:var(--red);font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+.line .d a:active,.list a:active{opacity:.65}
 .line .d div{color:var(--muted);font-size:.75rem}
-.list a{display:block;padding:.45rem 0;border-top:1px solid var(--line);text-decoration:none}
+.list a{display:flex;align-items:center;min-height:44px;padding:.3rem 0;border-top:1px solid var(--line);text-decoration:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.6rem;margin-top:1rem}
-.grid a{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.7rem .9rem;text-decoration:none}
+.grid a{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;text-decoration:none;transition:transform 100ms ease-out,background-color 100ms ease-out}
+.grid a:active{transform:scale(.98);background:#181822}
 .grid a span{display:block;color:var(--muted);font-size:.8rem;font-family:system-ui,sans-serif}
 @media (max-width:560px){.line{grid-template-columns:1fr;gap:.2rem}}
 """
@@ -466,7 +618,7 @@ def topic_pages(types, logs, threads) -> dict:
 <div class="list">{list_html}</div>
 </div>"""
         pages[f"topics/{slugify(tag)}/index.html"] = shell(
-            f"{tag} | Council Watch", body, f"{tag} across College Park council meetings.", extra_head=TOPIC_CSS)
+            f"{tag} | Council Watch", body, f"{tag} across College Park council meetings.", extra_head=TOPIC_CSS, nav="topics")
     grid = "".join(
         f'<a href="/topics/{slugify(t)}/">{esc(t)}<span>{len(d["logs"])} meetings</span></a>'
         for t, d in sorted(by_tag.items(), key=lambda kv: (-len(kv[1]["logs"]), kv[0])))
@@ -474,7 +626,7 @@ def topic_pages(types, logs, threads) -> dict:
         "Topics | Council Watch",
         '<div class="wrap"><h1>Topics</h1><div class="muted">Every subject that has come up in a logged meeting. '
         f'Pick one to follow it across meetings.</div><div class="grid">{grid}</div></div>',
-        "Every subject across College Park council meetings.", extra_head=TOPIC_CSS)
+        "Every subject across College Park council meetings.", extra_head=TOPIC_CSS, nav="topics")
     return pages
 
 

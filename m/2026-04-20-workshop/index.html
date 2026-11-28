@@ -2,80 +2,149 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
 <title>Workshop, April 20, 2026 | Council Watch</title>
 <meta name="description" content="Every topic from the Workshop, April 20, 2026 College Park meeting, each linked to its moment in the video.">
 <style>
 :root{--bg:#0a0a0f;--panel:#12121a;--line:rgba(255,255,255,.08);--text:#e0e0e0;--muted:#8a8a96;--red:#c41e3a;--chip:#1c1c27}
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;line-height:1.5}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;line-height:1.55;-webkit-tap-highlight-color:transparent}
 a{color:inherit}
-.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
-.header{text-align:center;padding:2.5rem 1rem 1.5rem;border-bottom:1px solid var(--line)}
-.logo{font-size:2.2rem;font-weight:700;letter-spacing:-.5px;text-decoration:none}
+a,button,input,select,label{touch-action:manipulation}
+button,input,select{font-family:system-ui,-apple-system,sans-serif}
+:focus-visible{outline:2px solid #ff5b52;outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:0;background:var(--red);color:#fff;padding:.6rem 1rem;font-family:system-ui,sans-serif;z-index:20}
+.skip:focus{left:max(8px,env(safe-area-inset-left))}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.header{text-align:center;padding:calc(2.5rem + env(safe-area-inset-top)) 1rem 1.5rem;border-bottom:1px solid var(--line)}
+.logo{font-size:2.2rem;font-weight:700;letter-spacing:-.025em;line-height:1.1;text-decoration:none}
 .logo span{color:var(--red)}
 .tagline{color:var(--muted);font-size:.95rem;margin-top:.4rem;font-style:italic}
-.nav{display:flex;gap:1.2rem;justify-content:center;margin-top:1rem;font-size:.9rem}
-.nav a{color:var(--muted);text-decoration:none}.nav a:hover{color:var(--text)}
-.footer{text-align:center;padding:2rem;color:#555;font-size:.8rem;margin-top:3rem;border-top:1px solid var(--line)}
+.nav{display:flex;gap:.4rem;justify-content:center;margin-top:.6rem;font-size:.9rem}
+.nav a{color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 .6rem;border-radius:8px}
+.nav a[aria-current]{color:var(--text)}
+.footer{text-align:center;padding:2rem 2rem calc(2rem + env(safe-area-inset-bottom));color:#777;font-size:.8rem;margin-top:3rem;border-top:1px solid var(--line)}
 .chip{display:inline-block;font-family:system-ui,sans-serif;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:.15rem .5rem;border-radius:999px;background:var(--chip);color:var(--muted);white-space:nowrap;text-decoration:none}
+a.chip{transition:transform 100ms ease-out,background-color 100ms ease-out}
+a.chip:active{transform:scale(.96);background:#2a2a38;color:var(--text)}
+@media (pointer:coarse){a.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 .9rem;font-size:.75rem}.tags,.mtg .tags{gap:.5rem}}
+@media (hover:hover){.nav a:hover{color:var(--text)}a.chip:hover{color:var(--text)}}
+.tnum,.t,.dnum,.line .d{font-variant-numeric:tabular-nums}
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 .9rem;border-radius:999px;background:rgba(28,28,39,.8);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border:1px solid rgba(255,255,255,.12);color:var(--text);font-family:system-ui,sans-serif;font-size:.85rem;text-decoration:none;opacity:0;pointer-events:none;transition:opacity 160ms ease-out,transform 100ms ease-out}
+.totop.on{opacity:1;pointer-events:auto}
+.totop:active{transform:scale(.96)}
+@keyframes cw-in{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes cw-fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-name:cw-fade!important}a.chip:active,.totop:active{transform:none}}
+@media (prefers-reduced-transparency:reduce){.totop{background:#1c1c27;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){:root{--muted:#c0c0cc;--line:rgba(255,255,255,.35)}.chip{border:1px solid rgba(255,255,255,.5)}.totop{background:#1c1c27;border-color:#aaa;-webkit-backdrop-filter:none;backdrop-filter:none}}
 .chip.type{color:#fff;background:#2a2a38}
 .chip.workshop{background:#24415f}.chip.special{background:#5a3b16}.chip.combined{background:#2f3d57}.chip.budget{background:#3d2f57}.chip.bida{background:#2f4a3a}.chip.retreat{background:#4a3a2f}
 .chip.s-log{background:var(--red);color:#fff}.chip.s-page{background:#3a1d24;color:#f2b8c2}.chip.s-video{background:#22222e}.chip.s-none{background:transparent;border:1px solid var(--line)}
 .sans{font-family:system-ui,-apple-system,sans-serif}
-h1{font-size:1.9rem;line-height:1.2;margin:2rem 0 .5rem}
-h2{font-size:1.25rem;margin:2rem 0 .8rem;padding-bottom:.4rem;border-bottom:1px solid var(--line)}
+h1{font-size:1.9rem;line-height:1.15;letter-spacing:-.02em;margin:2rem 0 .5rem}
+h2{font-size:1.25rem;line-height:1.25;letter-spacing:-.01em;margin:2rem 0 .8rem;padding-bottom:.4rem;border-bottom:1px solid var(--line)}
 .muted{color:var(--muted)}
 .small{font-size:.85rem}
 
 .docs{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
-.docs a{font-family:system-ui,sans-serif;font-size:.85rem;text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:.45rem .7rem}
-.docs a:hover{border-color:#444}
+.docs a{font-family:system-ui,sans-serif;font-size:.85rem;text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:0 .8rem;min-height:44px;display:inline-flex;align-items:center;transition:transform 100ms ease-out,background-color 100ms ease-out}
+.docs a:active{transform:scale(.97);background:#1c1c27}
+@media (hover:hover){.docs a:hover{border-color:#444}}
+.secnav{position:sticky;top:0;z-index:5;margin:1rem -16px 0;padding:env(safe-area-inset-top) 16px 0;background:rgba(10,10,15,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.secnav{background:rgba(10,10,15,.97)}}
+.secnav::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:linear-gradient(rgba(10,10,15,.55),rgba(10,10,15,0));pointer-events:none}
+.secnav ul{display:flex;gap:.25rem;list-style:none;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;font-family:system-ui,sans-serif;font-size:.85rem}
+.secnav ul::-webkit-scrollbar{display:none}
+.secnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 .75rem;white-space:nowrap;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent;transition:color 100ms ease-out,border-color 100ms ease-out}
+.secnav a:active{color:var(--text)}
+.secnav a[aria-current="true"]{color:var(--text);border-bottom-color:var(--red)}
+h2[id]{scroll-margin-top:calc(3.5rem + env(safe-area-inset-top))}
+@media (prefers-reduced-transparency:reduce){.secnav{background:rgba(10,10,15,.98);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){.secnav{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid #aaa}.secnav::after{display:none}}
 .caveat{background:#17141b;border-left:3px solid var(--red);padding:.7rem 1rem;font-size:.85rem;color:#bbb;margin:1rem 0}
 .jump{columns:2 300px;column-gap:2rem;font-size:.9rem;list-style:none}
-.jump li{break-inside:avoid;padding:.2rem 0}
-.jump a.t{font-family:system-ui,sans-serif;color:var(--red);font-weight:700;font-size:.8rem;text-decoration:none;display:inline-block;min-width:4.2rem}
-.jump a.i{text-decoration:none;color:#ccc}.jump a.i:hover{color:#fff;text-decoration:underline}
+.jump li{break-inside:avoid;display:flex;align-items:baseline;gap:.3rem}
+.jump a{display:inline-flex;align-items:center;min-height:36px;padding:.2rem 0;transition:opacity 100ms ease-out}
+.jump a:active{opacity:.65}
+.jump a.t{font-family:system-ui,sans-serif;color:var(--red);font-weight:700;font-size:.8rem;text-decoration:none;min-width:4.2rem;flex:0 0 auto}
+.jump a.i{text-decoration:none;color:#ccc;line-height:1.35}
+@media (hover:hover){.jump a.i:hover{color:#fff;text-decoration:underline}}
+@media (pointer:coarse){.jump a{min-height:44px}}
 .glance li,.plain li{margin:.4rem 0 .4rem 1.1rem}
-.row{border-top:1px solid var(--line);padding:.9rem 0;scroll-margin-top:1rem}
+.row{border-top:1px solid var(--line);padding:.9rem 0;scroll-margin-top:calc(3.5rem + env(safe-area-inset-top))}
 .row:target{background:#16161f}
 .row .rt{display:flex;gap:.6rem;align-items:baseline;flex-wrap:wrap}
-.row .rt a.t{font-family:system-ui,sans-serif;color:var(--red);font-weight:700;font-size:.85rem;text-decoration:none}
+.row .rt a.t{font-family:system-ui,sans-serif;color:var(--red);font-weight:700;font-size:.85rem;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.row .rt a.t:active{opacity:.65}
 .row .rt b{font-size:1rem}
 .row .who{font-size:.8rem;color:var(--muted);font-family:system-ui,sans-serif;margin:.2rem 0}
 .row .what{font-size:.95rem;color:#d4d4dc}
 .row .out{font-family:system-ui,sans-serif;font-size:.8rem;margin-top:.3rem;color:#f2b8c2}
 .tags{display:flex;flex-wrap:wrap;gap:.35rem}
-.related a{display:block;padding:.4rem 0;text-decoration:none;border-bottom:1px solid var(--line)}
+.related a{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem;min-height:44px;padding:.3rem 0;text-decoration:none;border-bottom:1px solid var(--line)}
+.related a:active{opacity:.65}
 a{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-<div class="header">
+<a class="skip" href="#main">Skip to content</a>
+<div class="header" id="top">
   <a class="logo" href="/">Council<span>Watch</span></a>
   <div class="tagline">Watching the meetings so you don't have to, College Park, GA</div>
-  <div class="nav sans"><a href="/">Meetings</a><a href="/topics/">Topics</a><a href="/countdown/">The Countdown</a></div>
+  <nav class="nav sans" aria-label="Site"><a href="/" aria-current="page">Meetings</a><a href="/topics/">Topics</a><a href="/countdown/">The Countdown</a></nav>
 </div>
+<main id="main">
 <div class="wrap">
 <div class="sans small muted" style="margin-top:1.5rem"><a href="/">Meetings</a> / 2026</div>
 <h1>Workshop, April 20, 2026</h1>
 <div class="muted">College Park City Council · 1:57:53</div>
 <div class="docs"><a href="https://www.youtube.com/watch?v=r3M2JgmUn3k" target="_blank" rel="noopener">Watch the video</a><a href="/meetings/2026-04-20/r3M2JgmUn3k/">CouncilWatch findings</a><a href="/meetings/2026-04-20/r3M2JgmUn3k/transcript/">Transcript</a><a href="https://www.collegeparkga.gov/AgendaCenter" target="_blank" rel="noopener">City Agenda Center</a></div>
 <div class="caveat">Built from the meeting&#x27;s auto-captions. Names and figures marked [?] were hard to hear; check them against the city&#x27;s minutes before quoting.</div>
-<h2>At a glance</h2>
+<nav class="secnav" aria-label="On this page"><ul><li><a href="#glance">At a glance</a></li><li><a href="#jump">Jump to</a></li><li><a href="#topics">Every topic (13)</a></li><li><a href="#votes">Votes</a></li><li><a href="#money">Money</a></li><li><a href="#tags">Topics</a></li><li><a href="#related">Related</a></li></ul></nav>
+<h2 id="glance">At a glance</h2>
 <ul class="glance"><li>The mayor questioned Destination College Park founder Karen Jeremy about a $24,000 performance bonus and its three benchmarks; Jeremy said to ask legal counsel, McKenzie and the City Manager, and asked the mayor what she had done with $400,000 in community enhancement funds. <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=4856s" target="_blank" rel="noopener">1:20:56</a></li><li>McKenzie moved to &quot;override the chair&quot; for disrespecting Jeremy, said she approved the payment herself, and challenged the mayor to a face-to-face meeting; McKenzie and Carn voted aye, Arnold abstained (&quot;absolute nonsense&quot;), and McKenzie withdrew the motion. <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=5325s" target="_blank" rel="noopener">1:28:45</a></li><li>The mayor asked for the full Destination College Park report and the data behind the benchmarks; City Manager Hicks was put in charge of getting it to all members. <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=4826s" target="_blank" rel="noopener">1:20:26</a></li><li>Carn proposed that pulling an item off the consent agenda require a vote of the body; the mayor objected, citing the expired $200,000 landscaping piggyback she pulled at the last meeting. <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=6564s" target="_blank" rel="noopener">1:49:24</a></li><li>The city attorney said an item voted on and accepted in a meeting takes effect and stays valid, &quot;even if it&#x27;s illegal or improper,&quot; until the body goes back and changes it. <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=6981s" target="_blank" rel="noopener">1:56:21</a></li><li>United Action for the Advancement of Humanity asked for $95,328 in the coming budget to take its Model City and Love and Reverence work from Ward 1 to all four wards. <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=2186s" target="_blank" rel="noopener">36:26</a></li><li>HR proposed raising bereavement leave from three to five consecutive working days for immediate family. <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=6336s" target="_blank" rel="noopener">1:45:36</a></li></ul>
-<h2>Jump to a topic (13)</h2>
+<h2 id="jump">Jump to a topic (13)</h2>
 <ul class="jump"><li><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=371s" target="_blank" rel="noopener">6:11</a> <a class="i" href="#t0">Call to order</a></li><li><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=371s" target="_blank" rel="noopener">6:11</a> <a class="i" href="#t1">1: Shaka Khan Foundation [?] presentation for National Autism Month</a></li><li><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=1175s" target="_blank" rel="noopener">19:35</a> <a class="i" href="#t2">2: United Action for the Advancement of Humanity, Model City Initiative</a></li><li><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=2882s" target="_blank" rel="noopener">48:02</a> <a class="i" href="#t3">3: Destination College Park update</a></li><li><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=3480s" target="_blank" rel="noopener">58:00</a> <a class="i" href="#t4">3 (cont.): Airport advertising pitch</a></li><li><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=4140s" target="_blank" rel="noopener">1:09:00</a> <a class="i" href="#t5">3 (cont.): Council questions on airport marketing</a></li><li><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=4732s" target="_blank" rel="noopener">1:18:52</a> <a class="i" href="#t6">3 (cont.): Gate C, NBA Finals, final report</a></li><li><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=4856s" target="_blank" rel="noopener">1:20:56</a> <a class="i" href="#t7">3 (cont.): $24,000 performance bonus</a></li><li><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=5325s" target="_blank" rel="noopener">1:28:45</a> <a class="i" href="#t8">Motion to override the chair</a></li><li><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=6243s" target="_blank" rel="noopener">1:44:03</a> <a class="i" href="#t9">Follow-up on benchmark data</a></li><li><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=6275s" target="_blank" rel="noopener">1:44:35</a> <a class="i" href="#t10">4: Amendment to paid time off policy, bereavement leave (Section 5.3(F))</a></li><li><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=6533s" target="_blank" rel="noopener">1:48:53</a> <a class="i" href="#t11">5: Consent agenda policy</a></li><li><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=7073s" target="_blank" rel="noopener">1:57:53</a> <a class="i" href="#t12">Adjourn</a></li></ul>
-<h2>Every topic, in order</h2>
+<h2 id="topics">Every topic, in order</h2>
 <div class="row" id="t0"><div class="rt"><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=371s" target="_blank" rel="noopener">6:11</a><b>Call to order</b></div><div class="who">Mayor Bianca Motley Broom</div><div class="what">Started at 6:02 p.m. with a quorum of McKenzie, Arnold and Gay; Carn is not named in the roll but speaks from <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=1081s" target="_blank" rel="noopener">18:01</a>.</div></div><div class="row" id="t1"><div class="rt"><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=371s" target="_blank" rel="noopener">6:11</a><b>1: Shaka Khan Foundation [?] presentation for National Autism Month</b></div><div class="who">Lisa Elie Watson [?] (foundation); sponsor Gay; McKenzie; Carn; Arnold; Gay; Mayor</div><div class="what">Presented playground communication boards for nonverbal and neurodivergent children; the first was installed in College Park (McKenzie named Phillips Park [?]). Goal of 30 boards across Atlanta, Chicago and Los Angeles. Boards cost $4,500 each. Ask: boards in the remaining College Park parks and recreation centers. All members said they support it. Mayor thanked resident ambassador &quot;Miss Lovelace&quot; [?], noted it is unbudgeted and asked where the funds would come from (reply not clear in captions).</div><div class="out">Discussion only; no vote</div></div><div class="row" id="t2"><div class="rt"><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=1175s" target="_blank" rel="noopener">19:35</a><b>2: United Action for the Advancement of Humanity, Model City Initiative</b></div><div class="who">Dr. Chisulo [?] (heard several ways); sponsor McKenzie; Carn; Arnold; Gay</div><div class="what">Presented the Model City Initiative and Love and Reverence Movement inspired by Dr. King, a community pledge, and six Ward 1 events with an ambassador team. Requested up to $21,583 for Ward 1 for the next 12 months, $21,582 each for Wards 2, 3 and 4 ($64,746), and $9,000 for a part-time coordinator, $95,328 total, in the upcoming budget. McKenzie said she funded the start with $9,600, about 75 residents took part, the last two and a half years since the election have been turbulent with the problems centered in Ward 1, and she has a book coming out. Carn, Arnold and Gay had no questions.</div><div class="out">Discussion only; no vote</div></div><div class="row" id="t3"><div class="rt"><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=2882s" target="_blank" rel="noopener">48:02</a><b>3: Destination College Park update</b></div><div class="who">Karen Jeremy (founder and president); sponsor McKenzie</div><div class="what">Jeremy said her contract covered World Cup preparation, a visitor center and tourism exploration, and that she is not the official DMO (the Atlanta Airport District is). Campaigns: First Stop College Park (airport and MARTA), Landing in Atlanta Visit College Park, C is for College Park (airport gates), Discover College Park (metro visitors). A funding request to the Atlanta airport DMO has been pending since December. Visitor center and museum: museum piece complete, opening in June, Historical Society curating records back to the 1840s; ribbon cutting and soft launch in May. Restaurant menus being translated into English, Spanish and Haitian Creole for the World Cup (Breakfast Boys and the Wellness Spot done). Staffing plan with Ignite and an AARP senior wage program.</div><div class="out">Presentation</div></div><div class="row" id="t4"><div class="rt"><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=3480s" target="_blank" rel="noopener">58:00</a><b>3 (cont.): Airport advertising pitch</b></div><div class="who">Margaret (Clear Channel, heard &quot;Clear Media&quot;)</div><div class="what">Airport ad statistics, flyer demographics, World Cup less than 55 days away with about 300,000 visitors projected, summer passenger forecasts, Radar Connect geofencing and retargeting, case studies (Georgia State, Douglas County, a city near El Paso heard &quot;Lacus&quot; [?], Rosemont near Chicago), digital and SkyTrain window wrap options.</div><div class="out">Presentation</div></div><div class="row" id="t5"><div class="rt"><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=4140s" target="_blank" rel="noopener">1:09:00</a><b>3 (cont.): Council questions on airport marketing</b></div><div class="who">McKenzie; Carn; Arnold</div><div class="what">McKenzie said a package of a little over $200,000 was submitted to the ATL district around October, that she was once told the city could not advertise in the airport, and asked City Manager Hicks to find funding within about 10 days; she said a DMO that only puts &quot;heads in beds&quot; is a mistake. She named Gerald Walker [?] and new economic development director &quot;Miss Doure&quot; [?] as present. Carn backed more marketing. Arnold had no questions.</div><div class="out">Discussion only</div></div><div class="row" id="t6"><div class="rt"><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=4732s" target="_blank" rel="noopener">1:18:52</a><b>3 (cont.): Gate C, NBA Finals, final report</b></div><div class="who">Gay called on; captions do not mark where Gay&#x27;s turn ends and the mayor&#x27;s begins</div><div class="what">Speaker said gate C is not in city limits (the T gates, A gates and half the B gates are) and that NBA Finals are not guaranteed in Atlanta. Asked whether the packet held Jeremy&#x27;s final report; Jeremy said a roughly 50-page report went to McKenzie with the invoice. Speaker said they had seen the invoice and bonus payment but not the report, and asked Hicks to give it to the whole body.</div><div class="out">Report requested</div></div><div class="row" id="t7"><div class="rt"><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=4856s" target="_blank" rel="noopener">1:20:56</a><b>3 (cont.): $24,000 performance bonus</b></div><div class="who">Mayor; Karen Jeremy; McKenzie</div><div class="what">Mayor listed three bonus criteria: exceed a 10% local tourism increase, exceed the visitor center engagement target by 10%, and meet all deliverables with a final report 30 days before fiscal year end. Jeremy said it was a legal question, that she was contracted through Ward 1, that the city made the evaluation, that her contract was to bring events (three, including a February watch party and &quot;Jingle Mingle&quot;), and that she gave $300,000 in value for an $80,000 contract. McKenzie raised a point of order and asked the chair to stop &quot;badgering.&quot; Jeremy asked the mayor about $400,000 in community enhancement funds; the mayor ruled her out of order.</div><div class="out">Discussion</div></div><div class="row" id="t8"><div class="rt"><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=5325s" target="_blank" rel="noopener">1:28:45</a><b>Motion to override the chair</b></div><div class="who">McKenzie (motion); second not named; Mayor; Carn; Arnold</div><div class="what">McKenzie moved to override the chair and end the discussion, said the decision to approve payment was hers, said public claims that Jeremy received &quot;340 something thousand&quot; mix up two nonprofits (Destination College Park and the Historical Society), said the mayor does not speak to her, and invited the mayor to a sit-down with the city attorney and City Manager. The mayor ruled McKenzie out of order several times. Carn apologized to Jeremy and suggested the City Manager arrange a meeting between the mayor and McKenzie.</div><div class="out">Ayes: McKenzie, Carn; Arnold abstained; Gay not stated; withdrawn by McKenzie</div></div><div class="row" id="t9"><div class="rt"><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=6243s" target="_blank" rel="noopener">1:44:03</a><b>Follow-up on benchmark data</b></div><div class="who">Mayor; Arnold</div><div class="what">Mayor asked where the data showing the benchmarks were exceeded comes from. Arnold said Carn had already asked the City Manager to give the data to all elected officials. Mayor: Hicks will be in charge of that.</div><div class="out">Hicks to provide data</div></div><div class="row" id="t10"><div class="rt"><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=6275s" target="_blank" rel="noopener">1:44:35</a><b>4: Amendment to paid time off policy, bereavement leave (Section 5.3(F))</b></div><div class="who">Christa Gilbert [?] (Human Resources Director); Carn; Arnold</div><div class="what">Bereavement leave rises from three to five consecutive working days for immediate family; one day for non-immediate family; must be used within 10 calendar days; extra time with City Manager approval using accrued leave; four paid hours to attend a city employee&#x27;s funeral. Carn and Arnold spoke in favor.</div><div class="out">Discussion only; no vote</div></div><div class="row" id="t11"><div class="rt"><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=6533s" target="_blank" rel="noopener">1:48:53</a><b>5: Consent agenda policy</b></div><div class="who">Carn (sponsor); Mayor; McKenzie; a member heard &quot;Council Member Counts&quot; [?]; City Attorney (heard &quot;Mr. Washington&quot; [?])</div><div class="what">Carn proposed returning to the practice that removing a consent item requires a vote of the body, and said the city attorney drafted options A and B on placing agenda items, with B fitting the form of government; proposed adding it to that night&#x27;s regular session. Mayor said that under this rule the expired GICC landscaping piggyback she pulled at the last meeting might not have come off, and that option A would have let her put items on the agenda. McKenzie said items can still be removed, by vote. Asked about a bad item already voted on, the attorney said it takes effect and remains a valid ordinance or resolution, even if illegal or improper, until amended.</div><div class="out">Discussion only; no vote</div></div><div class="row" id="t12"><div class="rt"><a class="t" href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=7073s" target="_blank" rel="noopener">1:57:53</a><b>Adjourn</b></div><div class="who">Mayor</div><div class="what">Workshop ended; regular session to start at 8:10.</div></div>
-<h2>Votes</h2>
+<h2 id="votes">Votes</h2>
 <ul class="plain"><li>Motion to override the chair and end the questioning of Karen Jeremy: motion McKenzie; second not named in captions. McKenzie and Carn aye; Arnold abstained; Gay&#x27;s vote not stated. McKenzie withdrew the motion before a result was announced. <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=6213s" target="_blank" rel="noopener">1:43:33</a></li><li>No other votes. Items 1 through 5 were presentations or discussion.</li></ul>
-<h2>Money mentioned</h2>
+<h2 id="money">Money mentioned</h2>
 <ul class="plain"><li>$4,500: cost per playground communication board (Shaka Khan Foundation [?]); unbudgeted. <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=1017s" target="_blank" rel="noopener">16:57</a></li><li>$21,583: United Action for the Advancement of Humanity request for Ward 1, next 12 months. <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=2186s" target="_blank" rel="noopener">36:26</a></li><li>$21,582 per ward, $64,746 for Wards 2, 3 and 4: same organization, 2026 expansion (food included, venue not). <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=2218s" target="_blank" rel="noopener">36:58</a></li><li>$9,000: part-time program coordinator, same organization. <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=2251s" target="_blank" rel="noopener">37:31</a></li><li>$95,328: total request from the same organization. <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=2281s" target="_blank" rel="noopener">38:01</a></li><li>$9,600: amount McKenzie said she put out to start the Model City work. <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=2662s" target="_blank" rel="noopener">44:22</a></li><li>$250,000 average household income and about $1 million average net worth: frequent flyer figures from Clear Channel. <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=3576s" target="_blank" rel="noopener">59:36</a></li><li>A little over $200,000: airport advertising package submitted to the ATL district (DMO), per McKenzie. <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=4264s" target="_blank" rel="noopener">1:11:04</a></li><li>$200 million: McKenzie&#x27;s description of the city as a &quot;fortune $200 million company&quot; (as heard). <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=4294s" target="_blank" rel="noopener">1:11:34</a></li><li>$24,000: Destination College Park performance bonus questioned by the mayor; she later cited $8,000 for the 10% local tourism criterion. <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=4856s" target="_blank" rel="noopener">1:20:56</a></li><li>$300,000 in value for an $80,000 contract: Jeremy&#x27;s description of her work. <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=5201s" target="_blank" rel="noopener">1:26:41</a></li><li>$400,000: community enhancement grant or capital campaign funds Jeremy said the mayor had not spent. <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=5231s" target="_blank" rel="noopener">1:27:11</a></li><li>&quot;340 something thousand&quot;: figure McKenzie said circulates publicly about Jeremy, which she said combines two nonprofits. <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=5388s" target="_blank" rel="noopener">1:29:48</a></li><li>About $200,000: expired GICC landscaping piggyback contract from the April 6 meeting, cited by the mayor. <a href="https://www.youtube.com/watch?v=r3M2JgmUn3k&amp;t=6627s" target="_blank" rel="noopener">1:50:27</a></li></ul>
-<h2>Topics</h2>
+<h2 id="tags">Topics</h2>
 <div class="tags"><a class="chip" href="/topics/dmo-destination-college-park/">DMO / Destination College Park</a><a class="chip" href="/topics/airport-and-aerotropolis/">Airport and Aerotropolis</a><a class="chip" href="/topics/economic-development-and-business/">Economic development and business</a><a class="chip" href="/topics/contracts-and-procurement/">Contracts and procurement</a><a class="chip" href="/topics/mayor-and-council-powers/">Mayor and council powers</a><a class="chip" href="/topics/meeting-procedure/">Meeting procedure</a><a class="chip" href="/topics/open-records-and-transparency/">Open records and transparency</a><a class="chip" href="/topics/city-manager/">City manager</a><a class="chip" href="/topics/city-attorney-and-legal-fees/">City attorney and legal fees</a><a class="chip" href="/topics/personnel-and-pay/">Personnel and pay</a><a class="chip" href="/topics/budget-and-audit/">Budget and audit</a><a class="chip" href="/topics/parks-recreation-and-events/">Parks, recreation and events</a><a class="chip" href="/topics/youth-and-schools/">Youth and schools</a><a class="chip" href="/topics/seniors/">Seniors</a><a class="chip" href="/topics/gicc-convention-center/">GICC / convention center</a></div>
-<h2>Related meetings</h2><div class="related"><a href="/m/2026-10-05-regular/">Oct 5, 2026, Regular Session <span class="muted small">(15 shared topics)</span></a><a href="/m/2026-03-23-regular/">Mar 23, 2026, Regular Session <span class="muted small">(14 shared topics)</span></a><a href="/m/2026-04-20-regular/">Apr 20, 2026, Regular Session <span class="muted small">(14 shared topics)</span></a><a href="/m/2026-09-08-regular/">Sep 8, 2026, Regular Session <span class="muted small">(14 shared topics)</span></a><a href="/m/2026-03-02-regular/">Mar 2, 2026, Regular Session <span class="muted small">(13 shared topics)</span></a><a href="/m/2026-06-15-regular/">Jun 15, 2026, Regular Session <span class="muted small">(12 shared topics)</span></a></div>
+<h2 id="related">Related meetings</h2><div class="related"><a href="/m/2026-10-05-regular/">Oct 5, 2026, Regular Session <span class="muted small">(15 shared topics)</span></a><a href="/m/2026-03-23-regular/">Mar 23, 2026, Regular Session <span class="muted small">(14 shared topics)</span></a><a href="/m/2026-04-20-regular/">Apr 20, 2026, Regular Session <span class="muted small">(14 shared topics)</span></a><a href="/m/2026-09-08-regular/">Sep 8, 2026, Regular Session <span class="muted small">(14 shared topics)</span></a><a href="/m/2026-03-02-regular/">Mar 2, 2026, Regular Session <span class="muted small">(13 shared topics)</span></a><a href="/m/2026-06-15-regular/">Jun 15, 2026, Regular Session <span class="muted small">(12 shared topics)</span></a></div>
 </div>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.secnav a'));
+  if(!links.length||!('IntersectionObserver' in window))return;
+  var secs=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function mark(i){links.forEach(function(a,j){if(j===i)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});
+    var a=links[i];if(a&&a.scrollIntoView&&a.parentNode.parentNode.scrollWidth>a.parentNode.parentNode.clientWidth){
+      var ul=a.parentNode.parentNode;ul.scrollLeft=a.parentNode.offsetLeft-ul.clientWidth/3;}}
+  function update(){
+    var y=window.innerHeight*0.3,cur=-1;
+    secs.forEach(function(s,i){if(s&&s.getBoundingClientRect().top<y)cur=i;});
+    mark(cur);
+  }
+  var tick=false;window.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(function(){tick=false;update();});}},{passive:true});
+  update();
+})();
+</script>
+</main>
+<a class="totop" href="#top" aria-label="Back to top">&uarr; Top</a>
 <div class="footer">CouncilWatch.app, civic accountability through transparency</div>
+<script>
+(function(){
+  var b=document.querySelector('.totop');if(!b)return;
+  var on=false;
+  function f(){var s=window.scrollY>window.innerHeight*1.5;if(s!==on){on=s;b.classList.toggle('on',s);}}
+  window.addEventListener('scroll',f,{passive:true});f();
+})();
+</script>
 </body>
 </html>
