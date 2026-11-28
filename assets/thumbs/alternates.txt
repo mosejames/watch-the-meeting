@@ -1,5 +1,1 @@
-# Videos whose middle frame is a logo or a blank screen
-HzXDsMVjVMg
-hQGRTR_dZ9k
-rpgnQaZJEDk
-sGVX7QjA7xk
+# Videos whose middle frame is a logo or a blank screen (one ID per line)
