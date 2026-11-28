@@ -1,168 +1,522 @@
 #!/usr/bin/env python3
-"""Build the CouncilWatch index page from data/meetings.json.
+"""Build the CouncilWatch site pages from the data files.
 
-    python3 scripts/build_index.py          # rewrite index.html
-    python3 scripts/build_index.py --check  # exit 1 if index.html is out of date
+    python3 scripts/build_index.py          # write the pages
+    python3 scripts/build_index.py --check  # exit 1 if any page is out of date
 
-Only the part of index.html between the MEETINGS markers is rewritten, so the
-header, styles and The Countdown card stay as they are.
+Inputs
+  data/meetings.json   one row per meeting (watcher keeps it current)
+  data/logs/*.json     meeting logs (scripts/import_logs.py)
+  data/threads.json    one line per subject per meeting (import_logs.py)
 
-Any folder under meetings/ that meetings.json doesn't mention still gets a card
-(dated from its folder name) and a warning, so a page published from the admin
-app never disappears from the index.
+Outputs
+  index.html                 meeting timeline with filters and search
+  m/<date>-<type>/index.html one page per logged meeting, every topic linked
+  topics/index.html          every subject
+  topics/<slug>/index.html   one subject across all meetings
+  data/search.json           every topic row, for the search box
+
+The findings pages under meetings/ (made by the admin app) are not touched.
+A findings page that meetings.json doesn't mention still gets a row, with a
+warning, so nothing published disappears.
 """
 import html
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "data" / "meetings.json"
-INDEX = ROOT / "index.html"
-START = "<!-- MEETINGS:START (built by scripts/build_index.py from data/meetings.json) -->"
-END = "<!-- MEETINGS:END -->"
+DATA = ROOT / "data"
+AGENDA = "https://www.collegeparkga.gov/AgendaCenter"
 
 
-# Kept with the generated block, not in <head>, so it survives the admin app
-# rewriting index.html.
-MISSING_CSS = """<style>
-.missing { max-width:1000px; margin:3rem auto 0; padding:1.5rem 1rem 0; border-top:1px solid rgba(255,255,255,0.08); }
-.missing h2 { font-size:1.2rem; margin-bottom:0.5rem; }
-.missing p { color:#888; font-size:0.9rem; line-height:1.5; margin-bottom:1rem; }
-.missing a { color:#e0e0e0; }
-.missing ul { list-style:none; display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:0.4rem 1.5rem; }
-.missing li { font-size:0.9rem; color:#aaa; padding:0.3rem 0; border-bottom:1px solid rgba(255,255,255,0.04); }
-.missing .m-date { color:#c41e3a; font-weight:700; font-size:0.8rem; letter-spacing:1px; text-transform:uppercase; margin-right:0.5rem; }
-</style>"""
+# ---------- helpers ----------
+
+def esc(s) -> str:
+    return html.escape(str(s or ""), quote=True)
 
 
-def fmt_date(iso: str) -> str:
+def inline(md: str) -> str:
+    """Markdown links and bold in log text to HTML. Text is escaped first."""
+    s = esc(md)
+    s = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)",
+               lambda m: f'<a href="{m.group(2)}" target="_blank" rel="noopener">{m.group(1)}</a>', s)
+    s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
+    return s
+
+
+def plain(md: str) -> str:
+    s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", md or "")
+    return re.sub(r"\*\*(.+?)\*\*", r"\1", s)
+
+
+def slugify(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
+
+def nice_date(iso: str, fmt="%b %-d, %Y") -> str:
     try:
-        return date.fromisoformat(iso).strftime("%b %-d, %Y")
+        return date.fromisoformat(iso).strftime(fmt)
     except ValueError:
         return iso
 
 
-def card(m: dict, types: dict) -> str:
-    vid = m.get("video_id", "")
-    title = html.escape(m.get("title") or types.get(m["type"], m["type"]))
-    label = html.escape(f'{m["date"]} · {types.get(m["type"], m["type"])}')
-    thumb = (
-        f'\n          <div class="thumb" style="background-image:url(\'https://img.youtube.com/vi/{vid}/hqdefault.jpg\')"></div>'
-        if vid else ""
-    )
-    return (
-        f'        <a href="/{m["page"]}" class="card">{thumb}\n'
-        f'          <div class="card-body">\n'
-        f'            <div class="card-date">{label}</div>\n'
-        f'            <div class="card-title">{title}</div>\n'
-        f'          </div>\n'
-        f'        </a>'
-    )
+STYLE = """
+:root{--bg:#0a0a0f;--panel:#12121a;--line:rgba(255,255,255,.08);--text:#e0e0e0;--muted:#8a8a96;--red:#c41e3a;--chip:#1c1c27}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;line-height:1.5}
+a{color:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.header{text-align:center;padding:2.5rem 1rem 1.5rem;border-bottom:1px solid var(--line)}
+.logo{font-size:2.2rem;font-weight:700;letter-spacing:-.5px;text-decoration:none}
+.logo span{color:var(--red)}
+.tagline{color:var(--muted);font-size:.95rem;margin-top:.4rem;font-style:italic}
+.nav{display:flex;gap:1.2rem;justify-content:center;margin-top:1rem;font-size:.9rem}
+.nav a{color:var(--muted);text-decoration:none}.nav a:hover{color:var(--text)}
+.footer{text-align:center;padding:2rem;color:#555;font-size:.8rem;margin-top:3rem;border-top:1px solid var(--line)}
+.chip{display:inline-block;font-family:system-ui,sans-serif;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:.15rem .5rem;border-radius:999px;background:var(--chip);color:var(--muted);white-space:nowrap;text-decoration:none}
+.chip.type{color:#fff;background:#2a2a38}
+.chip.workshop{background:#24415f}.chip.special{background:#5a3b16}.chip.combined{background:#2f3d57}.chip.budget{background:#3d2f57}.chip.bida{background:#2f4a3a}.chip.retreat{background:#4a3a2f}
+.chip.s-log{background:var(--red);color:#fff}.chip.s-page{background:#3a1d24;color:#f2b8c2}.chip.s-video{background:#22222e}.chip.s-none{background:transparent;border:1px solid var(--line)}
+.sans{font-family:system-ui,-apple-system,sans-serif}
+h1{font-size:1.9rem;line-height:1.2;margin:2rem 0 .5rem}
+h2{font-size:1.25rem;margin:2rem 0 .8rem;padding-bottom:.4rem;border-bottom:1px solid var(--line)}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+"""
 
 
-def missing_block(rows: list, types: dict, agenda_url: str) -> str:
-    if not rows:
-        return ""
-    def item(m):
-        label = html.escape(types.get(m["type"], m["type"]))
-        links = m.get("links", {})
-        href = links.get("packet") or links.get("agenda") or links.get("minutes")
-        if href:
-            label = f'<a href="{html.escape(href)}">{label}</a>'
-        return f'      <li><span class="m-date">{fmt_date(m["date"])}</span> {label}</li>'
-
-    items = "\n".join(item(m) for m in rows)
-    return (
-        '\n</div>\n'
-        f'{MISSING_CSS}\n'
-        '<div class="missing">\n'
-        f'  <h2>Not on CouncilWatch yet ({len(rows)})</h2>\n'
-        f'  <p>{rows[0]["date"][:4]} meetings the city has posted that we haven\'t broken down yet. '
-        f'Agendas and packets are on the <a href="{html.escape(agenda_url)}">city\'s Agenda Center</a>.</p>\n'
-        '  <ul>\n'
-        f'{items}\n'
-        '  </ul>\n'
-    )
+def shell(title: str, body: str, desc: str = "", extra_head: str = "") -> str:
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<style>{STYLE}{extra_head}</style>
+</head>
+<body>
+<div class="header">
+  <a class="logo" href="/">Council<span>Watch</span></a>
+  <div class="tagline">Watching the meetings so you don't have to, College Park, GA</div>
+  <div class="nav sans"><a href="/">Meetings</a><a href="/topics/">Topics</a><a href="/countdown/">The Countdown</a></div>
+</div>
+{body}
+<div class="footer">CouncilWatch.app, civic accountability through transparency</div>
+</body>
+</html>
+"""
 
 
-def build() -> tuple[str, list]:
-    data = json.loads(DATA.read_text())
-    types = data["types"]
-    meetings = data["meetings"]
+# ---------- load ----------
+
+def load():
+    meetings = json.loads((DATA / "meetings.json").read_text())
+    types = meetings["types"]
+    rows = meetings["meetings"]
+    logs = {}
+    for p in sorted((DATA / "logs").glob("*.json")):
+        d = json.loads(p.read_text())
+        logs[d["slug"]] = d
+    threads = json.loads((DATA / "threads.json").read_text()) if (DATA / "threads.json").exists() else []
     warnings = []
 
     known = set()
-    for m in meetings:
-        if m.get("page"):
-            known.add(m["page"])
-        known.update(m.get("duplicates", []))
-
-    # Pages published by the admin app that meetings.json doesn't know about yet.
-    extra = []
+    for r in rows:
+        if r.get("page"):
+            known.add(r["page"])
+        known.update(r.get("duplicates", []))
     for folder in sorted((ROOT / "meetings").glob("*/*/")):
         if not (folder / "index.html").exists():
             continue
         rel = folder.relative_to(ROOT).as_posix() + "/"
         if rel not in known:
-            day, vid = folder.parent.name, folder.name
-            warnings.append(f"{rel} is not in data/meetings.json; listed by its folder date ({day}). Add a row to set the real date and type.")
-            extra.append({"date": day, "type": "regular", "video_id": vid, "page": rel, "title": f"Council meeting ({vid})"})
-
-    for m in meetings:
-        for p in [m.get("page")] + m.get("duplicates", []):
+            warnings.append(f"{rel} is not in data/meetings.json; listed by its folder date. Add a row to set the real date and type.")
+            rows.append({"date": folder.parent.name, "type": "regular", "video_id": folder.name, "page": rel,
+                         "title": f"Council meeting ({folder.name})"})
+    for r in rows:
+        for p in [r.get("page")] + r.get("duplicates", []):
             if p and not (ROOT / p / "index.html").exists():
                 warnings.append(f"{p} is listed in data/meetings.json but has no index.html.")
 
-    published = sorted(
-        [m for m in meetings if m.get("page")] + extra,
-        key=lambda m: (m["date"], m["type"] != "workshop"),
-        reverse=True,
-    )
-    newest_year = max(m["date"][:4] for m in meetings if m.get("city"))
+    for r in rows:
+        r["slug"] = f'{r["date"]}-{r["type"]}'
+        r["log"] = logs.get(r["slug"])
+    for slug in logs:
+        if not any(r["slug"] == slug for r in rows):
+            warnings.append(f"log {slug} has no matching row in data/meetings.json")
+    return types, rows, logs, threads, warnings
+
+
+def status(r):
+    if r.get("log"):
+        return "s-log", "Full log"
+    if r.get("page"):
+        return "s-page", "Findings page"
+    if r.get("video_id"):
+        return "s-video", "Video only"
+    return "s-none", "Not covered yet"
+
+
+def meeting_href(r):
+    if r.get("log"):
+        return f'/m/{r["slug"]}/'
+    if r.get("page"):
+        return f'/{r["page"]}'
+    if r.get("video_id"):
+        return f'https://www.youtube.com/watch?v={r["video_id"]}'
+    links = r.get("links", {})
+    return links.get("packet") or links.get("agenda") or AGENDA
+
+
+# ---------- home ----------
+
+HOME_CSS = """
+.featured{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin:1.5rem 0}
+.feat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;text-decoration:none}
+.feat h3{color:#ff5b52;font-size:1.1rem}
+.tools{position:sticky;top:0;z-index:5;background:rgba(10,10,15,.96);padding:.8rem 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.tools input,.tools select{font:inherit;font-size:.9rem;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:.45rem .6rem}
+.tools input{flex:1 1 220px;min-width:0}
+.tools select{flex:0 1 auto;max-width:100%}
+.counts{font-size:.8rem;color:var(--muted);width:100%}
+#results{margin:1rem 0}
+#results .hit{padding:.6rem 0;border-bottom:1px solid var(--line)}
+#results .hit a.t{color:var(--red);font-weight:700;font-family:system-ui,sans-serif;font-size:.85rem;text-decoration:none;margin-right:.4rem}
+.month{margin-top:2rem}
+.month>h2{font-size:1rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.day{display:grid;grid-template-columns:4.2rem 1fr;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line)}
+.dnum{font-family:system-ui,sans-serif;text-align:center}
+.dnum b{display:block;font-size:1.6rem;line-height:1}
+.dnum span{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.mtg{margin-bottom:.9rem}
+.mtg:last-child{margin-bottom:0}
+.mtg .top{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-bottom:.3rem}
+.mtg a.title{font-size:1.05rem;text-decoration:none}
+.mtg a.title:hover{text-decoration:underline}
+.mtg ul{margin:.3rem 0 .3rem 1.1rem;color:#c8c8d0;font-size:.92rem}
+.mtg li{margin:.15rem 0}
+.mtg .tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.35rem}
+.hidden{display:none!important}
+@media (max-width:560px){.day{grid-template-columns:3rem 1fr;gap:.7rem}.dnum b{font-size:1.3rem}}
+"""
+
+HOME_JS = """
+(function(){
+  var q=document.getElementById('q'),fy=document.getElementById('fy'),ft=document.getElementById('ft'),
+      fg=document.getElementById('fg'),fs=document.getElementById('fs'),res=document.getElementById('results'),
+      counts=document.getElementById('counts'),idx=null;
+  var mtgs=[].slice.call(document.querySelectorAll('.mtg'));
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function filter(){
+    var n=0;
+    mtgs.forEach(function(m){
+      var t=m.dataset.type;
+      var ok=(!fy.value||m.dataset.year===fy.value)
+        &&(!ft.value||t===ft.value||(t==='combined'&&(ft.value==='workshop'||ft.value==='regular')))
+        &&(!fs.value||m.dataset.status===fs.value)
+        &&(!fg.value||m.dataset.tags.split('|').indexOf(fg.value)>-1);
+      m.classList.toggle('hidden',!ok); if(ok)n++;
+    });
+    document.querySelectorAll('.day').forEach(function(d){d.classList.toggle('hidden',!d.querySelector('.mtg:not(.hidden)'));});
+    document.querySelectorAll('.month').forEach(function(s){s.classList.toggle('hidden',!s.querySelector('.day:not(.hidden)'));});
+    counts.textContent=n+' meetings shown';
+  }
+  function search(){
+    var t=q.value.trim().toLowerCase();
+    if(t.length<3){res.classList.add('hidden');res.innerHTML='';return;}
+    function run(){
+      var words=t.split(/\\s+/);
+      var hits=idx.filter(function(r){return words.every(function(w){return r.s.indexOf(w)>-1;});}).slice(0,60);
+      res.innerHTML='<h2>'+hits.length+(hits.length===60?'+':'')+' moments match</h2>'+hits.map(function(r){
+        return '<div class="hit"><a class="t" href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.time)+'</a>'+
+          '<a href="/m/'+esc(r.m)+'/">'+esc(r.d)+', '+esc(r.k)+'</a><div><strong>'+esc(r.topic)+'</strong>: '+esc(r.what)+'</div></div>';
+      }).join('');
+      res.classList.remove('hidden');
+    }
+    if(idx)return run();
+    fetch('/data/search.json').then(function(r){return r.json();}).then(function(j){idx=j;run();});
+  }
+  [fy,ft,fg,fs].forEach(function(e){e.addEventListener('change',filter);});
+  var tm;q.addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(search,200);});
+})();
+"""
+
+
+def home(types, rows, logs) -> str:
+    order = {"workshop": 0, "combined": 1, "regular": 2}
+    rows = sorted(rows, key=lambda r: (r["date"], -order.get(r["type"], 3)), reverse=True)
     today = date.today().isoformat()
-    missing = sorted(
-        (m for m in meetings
-         if m.get("city") and not m.get("page") and not m.get("cancelled")
-         and m["date"].startswith(newest_year) and m["date"] <= today),
-        key=lambda m: (m["date"], m["type"]),
-        reverse=True,
-    )
+    shown = [r for r in rows if r["date"] <= today and not r.get("cancelled")
+             and (r.get("city") or r.get("page") or r.get("video_id"))]
+    years = sorted({r["date"][:4] for r in shown}, reverse=True)
+    all_tags = sorted({t for lg in logs.values() for t in lg["tags"]})
 
-    body = "\n".join(card(m, types) for m in published)
-    body += missing_block(missing, types, data["sources"]["agenda_center"])
-    return body, warnings
+    by_month = {}
+    for r in shown:
+        by_month.setdefault(r["date"][:7], {}).setdefault(r["date"], []).append(r)
+
+    parts = []
+    for month, days in by_month.items():
+        day_html = []
+        for d, ms in days.items():
+            items = []
+            for r in ms:
+                cls, label = status(r)
+                lg = r.get("log")
+                tname = types.get(r["type"], r["type"])
+                title = (("BIDA meeting" if r["type"] == "bida" else tname) if lg
+                         else (r.get("title") or tname))
+                highlights = tags = ""
+                if lg:
+                    hl = [plain(g) for g in lg["glance"][:3]]
+                    hl = [h if len(h) < 220 else h[:217].rsplit(" ", 1)[0] + "..." for h in hl]
+                    highlights = "<ul>" + "".join(f"<li>{esc(h)}</li>" for h in hl) + "</ul>"
+                    tags = '<div class="tags">' + "".join(
+                        f'<a class="chip" href="/topics/{slugify(t)}/">{esc(t)}</a>' for t in lg["tags"][:5]) + "</div>"
+                href = meeting_href(r)
+                ext = "" if href.startswith("/") else ' target="_blank" rel="noopener"'
+                items.append(
+                    f'<div class="mtg" data-type="{esc(r["type"])}" data-year="{d[:4]}" data-status="{cls}" '
+                    f'data-tags="{esc("|".join(lg["tags"]) if lg else "")}">'
+                    f'<div class="top"><span class="chip type {esc(r["type"])}">{esc(tname)}</span>'
+                    f'<span class="chip {cls}">{label}</span></div>'
+                    f'<a class="title" href="{esc(href)}"{ext}>{esc(title)}</a>{highlights}{tags}</div>')
+            day_html.append(
+                f'<div class="day"><div class="dnum"><b>{nice_date(d, "%-d")}</b><span>{nice_date(d, "%a")}</span></div>'
+                f'<div>{"".join(items)}</div></div>')
+        parts.append(f'<section class="month"><h2>{nice_date(month + "-01", "%B %Y")}</h2>{"".join(day_html)}</section>')
+
+    n_log = sum(1 for r in shown if r.get("log"))
+    n_missing = sum(1 for r in shown if status(r)[0] == "s-none")
+    type_opts = "".join(f'<option value="{k}">{esc(v)}</option>' for k, v in types.items())
+    year_opts = "".join(f'<option value="{y}">{y}</option>' for y in years)
+    tag_opts = "".join(f'<option value="{esc(t)}">{esc(t)}</option>' for t in all_tags)
+
+    body = f"""<div class="wrap">
+<div class="featured">
+  <a class="feat" href="/countdown/"><h3>The Countdown</h3><div class="muted">College Park Election Day, 2027</div></a>
+</div>
+<div class="tools sans" role="search">
+  <input id="q" type="search" placeholder="Search every topic: Six West, piggyback, Denmark..." aria-label="Search every topic">
+  <select id="fy" aria-label="Year"><option value="">All years</option>{year_opts}</select>
+  <select id="ft" aria-label="Meeting type"><option value="">All meetings</option>{type_opts}</select>
+  <select id="fg" aria-label="Topic"><option value="">All topics</option>{tag_opts}</select>
+  <select id="fs" aria-label="Coverage"><option value="">Any coverage</option><option value="s-log">Full log</option><option value="s-page">Findings page</option><option value="s-video">Video only</option><option value="s-none">Not covered yet</option></select>
+  <div class="counts" id="counts">{len(shown)} meetings, {n_log} with a full log, {n_missing} not covered yet</div>
+</div>
+<div id="results" class="hidden"></div>
+<div id="timeline">{"".join(parts)}</div>
+</div>
+<script>{HOME_JS}</script>"""
+    return shell("Council Watch: College Park, GA", body,
+                 "Every College Park, GA council meeting, workshop and special meeting, with what happened and where to find it.",
+                 extra_head=HOME_CSS)
 
 
-def render(current: str, body: str) -> str:
-    if START not in current or END not in current:
-        # The admin app rewrites index.html without the markers when it
-        # publishes. Put them back around its meeting cards.
-        first = current.find('<a href="/meetings/')
-        foot = current.find('</div>\n<div class="footer">')
-        if first == -1 or foot == -1:
-            sys.exit("index.html has no MEETINGS markers and no meeting cards to replace.")
-        first = current.rfind("\n", 0, first) + 1
-        current = current[:first] + START + "\n" + END + "\n" + current[foot:]
-    head, rest = current.split(START, 1)
-    _, tail = rest.split(END, 1)
-    return f"{head}{START}\n{body}\n{END}{tail}"
+# ---------- meeting pages ----------
+
+MEET_CSS = """
+.docs{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.docs a{font-family:system-ui,sans-serif;font-size:.85rem;text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:.45rem .7rem}
+.docs a:hover{border-color:#444}
+.caveat{background:#17141b;border-left:3px solid var(--red);padding:.7rem 1rem;font-size:.85rem;color:#bbb;margin:1rem 0}
+.jump{columns:2 300px;column-gap:2rem;font-size:.9rem;list-style:none}
+.jump li{break-inside:avoid;padding:.2rem 0}
+.jump a.t{font-family:system-ui,sans-serif;color:var(--red);font-weight:700;font-size:.8rem;text-decoration:none;display:inline-block;min-width:4.2rem}
+.jump a.i{text-decoration:none;color:#ccc}.jump a.i:hover{color:#fff;text-decoration:underline}
+.glance li,.plain li{margin:.4rem 0 .4rem 1.1rem}
+.row{border-top:1px solid var(--line);padding:.9rem 0;scroll-margin-top:1rem}
+.row:target{background:#16161f}
+.row .rt{display:flex;gap:.6rem;align-items:baseline;flex-wrap:wrap}
+.row .rt a.t{font-family:system-ui,sans-serif;color:var(--red);font-weight:700;font-size:.85rem;text-decoration:none}
+.row .rt b{font-size:1rem}
+.row .who{font-size:.8rem;color:var(--muted);font-family:system-ui,sans-serif;margin:.2rem 0}
+.row .what{font-size:.95rem;color:#d4d4dc}
+.row .out{font-family:system-ui,sans-serif;font-size:.8rem;margin-top:.3rem;color:#f2b8c2}
+.tags{display:flex;flex-wrap:wrap;gap:.35rem}
+.related a{display:block;padding:.4rem 0;text-decoration:none;border-bottom:1px solid var(--line)}
+a{overflow-wrap:anywhere}
+"""
+
+LINK_LABELS = (("agenda", "City agenda"), ("packet", "Agenda packet"), ("minutes", "Minutes"),
+               ("workshop_agenda", "Workshop agenda"), ("workshop_packet", "Workshop packet"),
+               ("regular_agenda", "Regular agenda"), ("regular_packet", "Regular packet"),
+               ("regular_minutes", "Minutes"))
+
+
+def meeting_page(r, types, logs) -> str:
+    lg = r["log"]
+    tname = types.get(r["type"], r["type"])
+    body_name = "College Park BIDA" if r["type"] == "bida" else "College Park City Council"
+    h = f'{tname}, {nice_date(r["date"], "%B %-d, %Y")}'
+    vid = lg.get("video_id") or r.get("video_id")
+    docs = []
+    if vid:
+        docs.append(f'<a href="https://www.youtube.com/watch?v={esc(vid)}" target="_blank" rel="noopener">Watch the video</a>')
+    if r.get("page"):
+        docs.append(f'<a href="/{esc(r["page"])}">CouncilWatch findings</a>')
+        if (ROOT / r["page"] / "transcript" / "index.html").exists():
+            docs.append(f'<a href="/{esc(r["page"])}transcript/">Transcript</a>')
+    links = r.get("links", {})
+    for k, label in LINK_LABELS:
+        if links.get(k):
+            docs.append(f'<a href="{esc(links[k])}" target="_blank" rel="noopener">{label}</a>')
+    if not links:
+        docs.append(f'<a href="{AGENDA}" target="_blank" rel="noopener">City Agenda Center</a>')
+
+    caveat = ("Built from the meeting's auto-captions. Names and figures marked [?] were hard to hear; "
+              "check them against the city's minutes before quoting.")
+    if "findings page only" in lg.get("source", "").lower():
+        caveat = "No transcript yet: this page is built from the CouncilWatch findings page, so the topic list is partial."
+    notes = "".join(f"<div style='margin-top:.4rem'>{inline(n)}</div>" for n in lg.get("notes", []))
+
+    jump = "".join(
+        f'<li><a class="t" href="{esc(t["url"])}" target="_blank" rel="noopener">{esc(t["time"])}</a> '
+        f'<a class="i" href="#t{i}">{esc(plain(t["topic"]))}</a></li>' for i, t in enumerate(lg["topics"]))
+    rows_html = "".join(
+        f'<div class="row" id="t{i}"><div class="rt">'
+        f'<a class="t" href="{esc(t["url"])}" target="_blank" rel="noopener">{esc(t["time"])}</a>'
+        f'<b>{inline(t["topic"])}</b></div>'
+        + (f'<div class="who">{inline(t["who"])}</div>' if t["who"] else "")
+        + f'<div class="what">{inline(t["what"])}</div>'
+        + (f'<div class="out">{inline(t["outcome"])}</div>' if t["outcome"] and t["outcome"] != "n/a" else "")
+        + "</div>" for i, t in enumerate(lg["topics"]))
+
+    mine = set(lg["tags"])
+    rel = sorted(((len(mine & set(o["tags"])), o) for o in logs.values()
+                  if o["slug"] != lg["slug"] and len(mine & set(o["tags"])) >= 3),
+                 key=lambda x: (-x[0], x[1]["date"]))
+    related = "".join(
+        f'<a href="/m/{o["slug"]}/">{nice_date(o["date"])}, {esc(types.get(o["type"], o["type"]))} '
+        f'<span class="muted small">({n} shared topics)</span></a>' for n, o in rel[:6])
+
+    votes = "".join(f"<li>{inline(v)}</li>" for v in lg["votes"]) or "<li class='muted'>No votes captured.</li>"
+    money = "".join(f"<li>{inline(v)}</li>" for v in lg["money"]) or "<li class='muted'>None captured.</li>"
+    tagchips = "".join(f'<a class="chip" href="/topics/{slugify(t)}/">{esc(t)}</a>' for t in lg["tags"])
+    body = f"""<div class="wrap">
+<div class="sans small muted" style="margin-top:1.5rem"><a href="/">Meetings</a> / {nice_date(r["date"], "%Y")}</div>
+<h1>{esc(h)}</h1>
+<div class="muted">{esc(body_name)}{(" · " + esc(lg["length"])) if lg.get("length") else ""}</div>
+<div class="docs">{"".join(docs)}</div>
+<div class="caveat">{esc(caveat)}{notes}</div>
+<h2>At a glance</h2>
+<ul class="glance">{"".join(f"<li>{inline(g)}</li>" for g in lg["glance"])}</ul>
+<h2>Jump to a topic ({len(lg["topics"])})</h2>
+<ul class="jump">{jump}</ul>
+<h2>Every topic, in order</h2>
+{rows_html}
+<h2>Votes</h2>
+<ul class="plain">{votes}</ul>
+<h2>Money mentioned</h2>
+<ul class="plain">{money}</ul>
+<h2>Topics</h2>
+<div class="tags">{tagchips}</div>
+{('<h2>Related meetings</h2><div class="related">' + related + '</div>') if related else ''}
+</div>"""
+    return shell(f"{h} | Council Watch", body,
+                 f"Every topic from the {h} College Park meeting, each linked to its moment in the video.",
+                 extra_head=MEET_CSS)
+
+
+# ---------- topic pages ----------
+
+TOPIC_CSS = """
+.line{display:grid;grid-template-columns:7.5rem 1fr;gap:1rem;padding:.8rem 0;border-top:1px solid var(--line)}
+.line .d{font-family:system-ui,sans-serif;font-size:.85rem}
+.line .d a{text-decoration:none;color:var(--red);font-weight:700}
+.line .d div{color:var(--muted);font-size:.75rem}
+.list a{display:block;padding:.45rem 0;border-top:1px solid var(--line);text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.6rem;margin-top:1rem}
+.grid a{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.7rem .9rem;text-decoration:none}
+.grid a span{display:block;color:var(--muted);font-size:.8rem;font-family:system-ui,sans-serif}
+@media (max-width:560px){.line{grid-template-columns:1fr;gap:.2rem}}
+"""
+
+
+def topic_pages(types, logs, threads) -> dict:
+    by_tag = {}
+    for lg in logs.values():
+        for t in lg["tags"]:
+            by_tag.setdefault(t, {"logs": [], "lines": []})["logs"].append(lg)
+    for th in threads:
+        if th["slug"] in logs and th["tag"] in by_tag:
+            by_tag[th["tag"]]["lines"].append(th)
+    pages = {}
+    for tag, d in by_tag.items():
+        lines = sorted(d["lines"], key=lambda x: x["slug"])
+        lines_html = "".join(
+            f'<div class="line"><div class="d"><a href="/m/{th["slug"]}/">{nice_date(logs[th["slug"]]["date"])}</a>'
+            f'<div>{esc(types.get(logs[th["slug"]]["type"], ""))}</div></div><div>{inline(th["text"])}</div></div>'
+            for th in lines)
+        meets = sorted(d["logs"], key=lambda x: x["date"], reverse=True)
+        list_html = "".join(
+            f'<a href="/m/{lg["slug"]}/">{nice_date(lg["date"])}, {esc(types.get(lg["type"], lg["type"]))}</a>'
+            for lg in meets)
+        moved = ('<h2>How it moved, meeting by meeting</h2>' + lines_html) if lines_html else ''
+        body = f"""<div class="wrap">
+<div class="sans small muted" style="margin-top:1.5rem"><a href="/topics/">Topics</a></div>
+<h1>{esc(tag)}</h1>
+<div class="muted">{len(meets)} logged meetings touched this subject.</div>
+{moved}
+<h2>Every logged meeting on this subject</h2>
+<div class="list">{list_html}</div>
+</div>"""
+        pages[f"topics/{slugify(tag)}/index.html"] = shell(
+            f"{tag} | Council Watch", body, f"{tag} across College Park council meetings.", extra_head=TOPIC_CSS)
+    grid = "".join(
+        f'<a href="/topics/{slugify(t)}/">{esc(t)}<span>{len(d["logs"])} meetings</span></a>'
+        for t, d in sorted(by_tag.items(), key=lambda kv: (-len(kv[1]["logs"]), kv[0])))
+    pages["topics/index.html"] = shell(
+        "Topics | Council Watch",
+        '<div class="wrap"><h1>Topics</h1><div class="muted">Every subject that has come up in a logged meeting. '
+        f'Pick one to follow it across meetings.</div><div class="grid">{grid}</div></div>',
+        "Every subject across College Park council meetings.", extra_head=TOPIC_CSS)
+    return pages
+
+
+def search_index(types, logs) -> list:
+    out = []
+    for lg in sorted(logs.values(), key=lambda x: x["date"], reverse=True):
+        for t in lg["topics"]:
+            topic, what = plain(t["topic"]), plain(t["what"])
+            out.append({"m": lg["slug"], "d": nice_date(lg["date"]), "k": types.get(lg["type"], lg["type"]),
+                        "time": t["time"], "url": t["url"], "topic": topic, "what": what,
+                        "s": f'{topic} {what} {plain(t["who"])} {plain(t["outcome"])}'.lower()})
+    return out
+
+
+# ---------- main ----------
+
+def build() -> tuple[dict, list]:
+    types, rows, logs, threads, warnings = load()
+    pages = {"index.html": home(types, rows, logs)}
+    for r in rows:
+        if r.get("log"):
+            pages[f'm/{r["slug"]}/index.html'] = meeting_page(r, types, logs)
+    pages.update(topic_pages(types, logs, threads))
+    pages["data/search.json"] = json.dumps(search_index(types, logs), ensure_ascii=False,
+                                           separators=(",", ":")) + "\n"
+    return pages, warnings
 
 
 def main() -> None:
-    body, warnings = build()
+    pages, warnings = build()
     for w in warnings:
         print("warning:", w, file=sys.stderr)
-    current = INDEX.read_text()
-    new = render(current, body)
+    stale = [p for p, c in pages.items() if not (ROOT / p).exists() or (ROOT / p).read_text() != c]
     if "--check" in sys.argv:
-        if new != current:
-            sys.exit("index.html is out of date. Run: python3 scripts/build_index.py")
-        print("index.html is up to date.")
+        if stale:
+            sys.exit("Out of date: " + ", ".join(stale) + ". Run: python3 scripts/build_index.py")
+        print("All pages are up to date.")
         return
-    INDEX.write_text(new)
-    print("index.html rebuilt.")
+    for p in stale:
+        (ROOT / p).parent.mkdir(parents=True, exist_ok=True)
+        (ROOT / p).write_text(pages[p])
+    print(f"{len(pages)} pages built, {len(stale)} changed.")
 
 
 if __name__ == "__main__":
