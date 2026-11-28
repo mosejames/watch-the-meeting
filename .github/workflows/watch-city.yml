@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - "scripts/watch_city.py"
+      - "scripts/video_thumbs.py"
       - ".github/workflows/watch-city.yml"
 
 permissions:
@@ -33,6 +34,17 @@ jobs:
         if: github.event_name == 'pull_request'
         run: python3 scripts/watch_city.py --dry-run --save-raw raw
 
+      - name: Install yt-dlp (lists every video on the city's channel)
+        run: python3 -m pip install --quiet yt-dlp
+
+      - name: Test the video pictures (pull request)
+        if: github.event_name == 'pull_request'
+        run: |
+          mkdir -p raw
+          python3 scripts/video_thumbs.py --list-channel --save-list raw/channel.json
+          cp data/meetings.json raw/meetings.json
+          cp -r assets/thumbs raw/thumbs
+
       - name: Save what was fetched (pull request)
         if: github.event_name == 'pull_request' && always()
         uses: actions/upload-artifact@v4
@@ -45,6 +57,10 @@ jobs:
         if: github.event_name != 'pull_request'
         run: python3 scripts/watch_city.py --changes-file changes.md
 
+      - name: Find videos and pictures for meetings
+        if: github.event_name != 'pull_request'
+        run: python3 scripts/video_thumbs.py --list-channel
+
       - name: Rebuild the index
         if: github.event_name != 'pull_request'
         run: python3 scripts/build_index.py
@@ -52,13 +68,13 @@ jobs:
       - name: Commit the meetings list and index
         if: github.event_name != 'pull_request'
         run: |
-          if git diff --quiet -- data index.html m topics && [ -z "$(git ls-files --others --exclude-standard m topics)" ]; then
+          if git diff --quiet -- data index.html m topics assets && [ -z "$(git ls-files --others --exclude-standard m topics assets)" ]; then
             echo "Nothing new."
             exit 0
           fi
           git config user.name "CouncilWatch watcher"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/meetings.json data/search.json index.html m topics
+          git add data/meetings.json data/search.json index.html m topics assets/thumbs
           git commit -m "Update the meetings list and pages from the city and YouTube"
           git push
 
