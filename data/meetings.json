@@ -62,7 +62,6 @@
     {"date": "2026-11-02", "type": "workshop", "city": true},
     {"date": "2026-11-16", "type": "regular", "city": true},
     {"date": "2026-11-16", "type": "workshop", "city": true},
-
     {"date": "2025-11-17", "type": "regular", "city": false, "video_id": "szlehD0eLgg", "page": "meetings/2024-11-18/szlehD0eLgg/", "title": "City of College Park - City Council Meeting - November 17, 2025", "note": "Page folder says 2024-11-18; the meeting was Nov 17, 2025."},
     {"date": "2025-10-06", "type": "regular", "city": false, "video_id": "iLhI-r7uznc", "page": "meetings/2025-10-06/iLhI-r7uznc/", "title": "City of College Park - City Council Meeting - October 6, 2025"},
     {"date": "2025-10-06", "type": "workshop", "city": false, "video_id": "gUQfI0dFRno", "page": "meetings/2024-10-16/gUQfI0dFRno/", "title": "City of College Park - City Council Work Shop Meeting - October 6, 2025", "note": "Page folder says 2024-10-16; the meeting was Oct 6, 2025."},

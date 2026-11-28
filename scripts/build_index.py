@@ -65,10 +65,15 @@ def card(m: dict, types: dict) -> str:
 def missing_block(rows: list, types: dict, agenda_url: str) -> str:
     if not rows:
         return ""
-    items = "\n".join(
-        f'      <li><span class="m-date">{fmt_date(m["date"])}</span> {html.escape(types.get(m["type"], m["type"]))}</li>'
-        for m in rows
-    )
+    def item(m):
+        label = html.escape(types.get(m["type"], m["type"]))
+        links = m.get("links", {})
+        href = links.get("packet") or links.get("agenda") or links.get("minutes")
+        if href:
+            label = f'<a href="{html.escape(href)}">{label}</a>'
+        return f'      <li><span class="m-date">{fmt_date(m["date"])}</span> {label}</li>'
+
+    items = "\n".join(item(m) for m in rows)
     return (
         '\n</div>\n'
         f'{MISSING_CSS}\n'
@@ -116,10 +121,11 @@ def build() -> tuple[str, list]:
         reverse=True,
     )
     newest_year = max(m["date"][:4] for m in meetings if m.get("city"))
+    today = date.today().isoformat()
     missing = sorted(
         (m for m in meetings
          if m.get("city") and not m.get("page") and not m.get("cancelled")
-         and m["date"].startswith(newest_year)),
+         and m["date"].startswith(newest_year) and m["date"] <= today),
         key=lambda m: (m["date"], m["type"]),
         reverse=True,
     )
