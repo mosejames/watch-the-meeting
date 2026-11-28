@@ -49,11 +49,13 @@ python3 scripts/build_index.py --check  # fail if any page is out of date
 
 What gets built:
 
-- `index.html`: the meeting timeline, grouped by month, with filters (year, meeting type, topic, coverage) and a search box over every topic of every logged meeting.
+- `index.html`: a card for every meeting, grouped by month, each with a frame from the meeting's video, with filters (year, meeting type, topic, coverage) and a search box over every topic of every logged meeting.
 - `m/<date>-<type>/`: one page per logged meeting. Video, findings, transcript and city documents at the top, a jump list of every topic, then each topic with its timestamp, who spoke and the outcome, plus votes, money and related meetings.
 - `topics/` and `topics/<topic>/`: each subject followed across meetings, in date order.
 - `data/search.json`: the search index.
 
-The findings pages under `meetings/` (made by the admin app) are not touched. Re-published copies of the same video are listed under `duplicates` and left off the timeline; their pages stay online so old links keep working. A findings page that isn't in the list yet still shows up, with a warning to add its row. If the admin app rewrites `index.html`, running the build puts the timeline back.
+The findings pages under `meetings/` (made by the admin app) are not touched. Re-published copies of the same video are listed under `duplicates` and left off the timeline; their pages stay online so old links keep working. A findings page that isn't in the list yet still shows up, with a warning to add its row. When the admin app publishes a meeting and edits `index.html`, `.github/workflows/rebuild-site.yml` rebuilds the pages right after, so the new meeting appears as a card and the layout stays.
+
+Pictures come from `scripts/video_thumbs.py`, which saves a frame from the middle of each video to `assets/thumbs/`. If that frame is a logo or a blank screen, add the video ID to `assets/thumbs/alternates.txt` to fetch two more frames, then save the one you want as `<video_id>-pick.jpg`.
 
 Public comment speaker lists stay in the Drive dossier and are not published here, because auto-caption names often need checking.

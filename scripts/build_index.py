@@ -463,6 +463,9 @@ def home(types, rows, logs) -> str:
 </div>
 <div id="results" class="hidden" aria-live="polite"></div>
 <div id="timeline">{"".join(parts)}</div>
+<!-- The admin app adds a card after the next line when it publishes a meeting. This page is
+     rebuilt from data/meetings.json right after, so the card below is never shown. -->
+<div class="grid" hidden></div>
 </div>
 <script>{HOME_JS}</script>"""
     return shell("Council Watch: College Park, GA", body,
