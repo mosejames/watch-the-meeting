@@ -178,6 +178,13 @@ def load():
             continue
         rel = folder.relative_to(ROOT).as_posix() + "/"
         if rel not in known:
+            # A newly published findings page for a video already on the list:
+            # attach it to that meeting instead of adding a second card.
+            match = next((r for r in rows if r.get("video_id") == folder.name and not r.get("page")), None)
+            if match:
+                match["page"] = rel
+                known.add(rel)
+                continue
             warnings.append(f"{rel} is not in data/meetings.json; listed by its folder date. Add a row to set the real date and type.")
             rows.append({"date": folder.parent.name, "type": "regular", "video_id": folder.name, "page": rel,
                          "title": f"Council meeting ({folder.name})"})
