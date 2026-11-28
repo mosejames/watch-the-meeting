@@ -52,6 +52,11 @@ def plain(md: str) -> str:
     return re.sub(r"\*\*(.+?)\*\*", r"\1", s)
 
 
+THUMBS = ROOT / "assets" / "thumbs"
+# A file named <video_id>-pick.jpg (added by hand) beats the downloaded ones.
+THUMB_ORDER = ("{vid}-pick.jpg", "{vid}-mid.jpg", "{vid}.jpg")
+
+
 def slugify(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
@@ -86,7 +91,7 @@ button,input,select{font-family:system-ui,-apple-system,sans-serif}
 .chip{display:inline-block;font-family:system-ui,sans-serif;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:.15rem .5rem;border-radius:999px;background:var(--chip);color:var(--muted);white-space:nowrap;text-decoration:none}
 a.chip{transition:transform 100ms ease-out,background-color 100ms ease-out}
 a.chip:active{transform:scale(.96);background:#2a2a38;color:var(--text)}
-@media (pointer:coarse){a.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 .9rem;font-size:.75rem}.tags,.mtg .tags{gap:.5rem}}
+@media (pointer:coarse){a.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 .9rem;font-size:.75rem}.tags,.card .tags{gap:.5rem}}
 @media (hover:hover){.nav a:hover{color:var(--text)}a.chip:hover{color:var(--text)}}
 .tnum,.t,.dnum,.line .d{font-variant-numeric:tabular-nums}
 .totop{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 .9rem;border-radius:999px;background:rgba(28,28,39,.8);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border:1px solid rgba(255,255,255,.12);color:var(--text);font-family:system-ui,sans-serif;font-size:.85rem;text-decoration:none;opacity:0;pointer-events:none;transition:opacity 160ms ease-out,transform 100ms ease-out}
@@ -238,7 +243,7 @@ HOME_CSS = """
 #results .hit{padding:.6rem 0;border-bottom:1px solid var(--line)}
 #results .hit a.t{color:var(--red);font-weight:700;font-family:system-ui,sans-serif;font-size:.85rem;text-decoration:none;margin-right:.4rem;display:inline-flex;align-items:center;min-height:44px}
 #results .hit a{text-decoration:none}
-#results .hit a:active,.mtg a.title:active{opacity:.65}
+#results .hit a:active{opacity:.65}
 @media (max-width:640px){
   .fbtn{display:inline-flex;align-items:center;gap:.4rem;flex:0 0 auto}
   .tools input{flex:1 1 0}
@@ -250,21 +255,38 @@ HOME_CSS = """
 @media (prefers-reduced-transparency:reduce){.tools{background:rgba(10,10,15,.98);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-contrast:more){.tools{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid #aaa}.tools::after{display:none}}
 .month{margin-top:2rem}
-.month>h2{font-size:1rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.day{display:grid;grid-template-columns:4.2rem 1fr;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line)}
-.dnum{font-family:system-ui,sans-serif;text-align:center}
-.dnum b{display:block;font-size:1.6rem;line-height:1}
-.dnum span{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-.mtg{margin-bottom:.9rem}
-.mtg:last-child{margin-bottom:0}
-.mtg .top{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-bottom:.3rem}
-.mtg a.title{font-size:1.05rem;line-height:1.35;text-decoration:none;display:inline-block;padding:.35rem 0;transition:opacity 100ms ease-out}
-@media (hover:hover){.mtg a.title:hover{text-decoration:underline}}
-.mtg ul{margin:.3rem 0 .3rem 1.1rem;color:#c8c8d0;font-size:.92rem}
-.mtg li{margin:.15rem 0}
-.mtg .tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.35rem}
-.hidden{display:none!important}
-@media (max-width:560px){.day{grid-template-columns:3rem 1fr;gap:.7rem}.dnum b{font-size:1.3rem}}
+.month>h2{font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-family:system-ui,sans-serif;border:0;margin-bottom:.9rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:1rem}
+.card{position:relative;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform 120ms ease-out,border-color 120ms ease-out}
+.card:active{transform:scale(.985)}
+.card .pic{position:relative;aspect-ratio:16/9;background:#16161f;overflow:hidden}
+.card .pic img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 200ms ease-out}
+.card .pic::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(rgba(10,10,15,0),rgba(10,10,15,.55));pointer-events:none}
+.card .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;font-family:system-ui,sans-serif;color:rgba(255,255,255,.85);background:linear-gradient(135deg,#2a2a38,#14141c)}
+.card .ph b{font-size:2.4rem;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.card .ph span{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.card .ph.workshop{background:linear-gradient(135deg,#24415f,#14141c)}.card .ph.special{background:linear-gradient(135deg,#5a3b16,#14141c)}
+.card .ph.combined{background:linear-gradient(135deg,#2f3d57,#14141c)}.card .ph.budget{background:linear-gradient(135deg,#3d2f57,#14141c)}
+.card .ph.bida{background:linear-gradient(135deg,#2f4a3a,#14141c)}.card .ph.retreat{background:linear-gradient(135deg,#4a3a2f,#14141c)}
+.card .when{position:absolute;left:.6rem;top:.6rem;z-index:1;font-family:system-ui,sans-serif;font-size:.8rem;font-weight:600;padding:.25rem .55rem;border-radius:8px;background:rgba(10,10,15,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-variant-numeric:tabular-nums}
+.card .cov{position:absolute;right:.6rem;bottom:.6rem;z-index:1}
+.card .play{position:absolute;left:.6rem;bottom:.6rem;z-index:1;font-family:system-ui,sans-serif;font-size:.75rem;color:rgba(255,255,255,.9)}
+.card .bd{display:flex;flex-direction:column;gap:.5rem;padding:.85rem 1rem 1rem;flex:1}
+.card .top{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.card h3{font-size:1.1rem;line-height:1.25;letter-spacing:-.01em;font-weight:700}
+.card h3 a{text-decoration:none}
+.card h3 a::after{content:"";position:absolute;inset:0;z-index:1}
+.card h3 a:focus-visible{outline:none}
+.card:has(h3 a:focus-visible){outline:2px solid #ff5b52;outline-offset:2px}
+.card ul{list-style:none;display:flex;flex-direction:column;gap:.35rem;color:#c8c8d0;font-size:.9rem;line-height:1.4}
+.card li{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-left:.8rem;position:relative}
+.card li::before{content:"";position:absolute;left:0;top:.55em;width:4px;height:4px;border-radius:50%;background:var(--red)}
+.card .tags{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:.3rem;margin-top:auto;padding-top:.2rem}
+.card .none{font-size:.85rem;color:var(--muted);font-family:system-ui,sans-serif}
+@media (hover:hover){.card:hover{border-color:rgba(255,255,255,.2)}.card:hover .pic img{transform:scale(1.03)}.card h3 a:hover{text-decoration:underline}}
+@media (prefers-reduced-transparency:reduce){.card .when{background:#0a0a0f;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){.card{border-color:#888}.card .pic::after{display:none}}
+@media (prefers-reduced-motion:reduce){.card:active{transform:none}.card:hover .pic img{transform:none}}
 """
 
 HOME_JS = """
@@ -296,8 +318,7 @@ HOME_JS = """
         &&(!fg.value||m.dataset.tags.split('|').indexOf(fg.value)>-1);
       m.classList.toggle('hidden',!ok); if(ok)n++;
     });
-    document.querySelectorAll('.day').forEach(function(d){d.classList.toggle('hidden',!d.querySelector('.mtg:not(.hidden)'));});
-    document.querySelectorAll('.month').forEach(function(s){s.classList.toggle('hidden',!s.querySelector('.day:not(.hidden)'));});
+    document.querySelectorAll('.month').forEach(function(s){s.classList.toggle('hidden',!s.querySelector('.mtg:not(.hidden)'));});
     counts.textContent=active?(n+(n===1?' meeting matches':' meetings match')+' your filters'):counts.dataset.all;
     fbtn.textContent=active?'Filters ('+active+')':'Filters';
     fclear.classList.toggle('hidden',!active);
@@ -349,6 +370,54 @@ HOME_JS = """
 """
 
 
+def thumb(r):
+    """Site path of the meeting's picture, or None. A hand-picked frame wins."""
+    vid = r.get("video_id")
+    if not vid:
+        return None
+    for name in THUMB_ORDER:
+        f = THUMBS / name.format(vid=vid)
+        if f.exists():
+            return "/" + f.relative_to(ROOT).as_posix()
+    return None
+
+
+def meeting_card(r, types) -> str:
+    cls, label = status(r)
+    lg = r.get("log")
+    d = r["date"]
+    tname = types.get(r["type"], r["type"])
+    title = "BIDA meeting" if r["type"] == "bida" else tname
+    href = meeting_href(r)
+    ext = "" if href.startswith("/") else ' target="_blank" rel="noopener"'
+    pic = thumb(r)
+    if pic:
+        img = (f'<img src="{esc(pic)}" alt="" loading="lazy" decoding="async" width="640" height="360">'
+               '<span class="play">&#9654; Video</span>')
+    else:
+        note = "Video coming" if r.get("city") and not r.get("video_id") else "No picture yet"
+        img = (f'<div class="ph {esc(r["type"])}"><b>{nice_date(d, "%-d")}</b>'
+               f'<span>{nice_date(d, "%b")} &middot; {note}</span></div>')
+    body = ""
+    if lg:
+        hl = [plain(g) for g in lg["glance"][:2]]
+        body += "<ul>" + "".join(f"<li>{esc(h)}</li>" for h in hl) + "</ul>"
+        body += '<div class="tags">' + "".join(
+            f'<a class="chip" href="/topics/{slugify(t)}/">{esc(t)}</a>' for t in lg["tags"][:3]) + "</div>"
+    elif r.get("page"):
+        body += '<div class="none">Findings page, no full topic log yet.</div>'
+    elif r.get("video_id"):
+        body += '<div class="none">Video only. Not logged yet.</div>'
+    else:
+        body += '<div class="none">Agenda posted by the city. Not covered yet.</div>'
+    return (f'<article class="mtg card" data-type="{esc(r["type"])}" data-year="{d[:4]}" data-status="{cls}" '
+            f'data-tags="{esc("|".join(lg["tags"]) if lg else "")}">'
+            f'<div class="pic">{img}<span class="when">{nice_date(d, "%a, %b %-d")}</span>'
+            f'<span class="chip {cls} cov">{label}</span></div>'
+            f'<div class="bd"><div class="top"><span class="chip type {esc(r["type"])}">{esc(tname)}</span></div>'
+            f'<h3><a href="{esc(href)}"{ext}>{esc(title)}, {nice_date(d, "%B %-d")}</a></h3>{body}</div></article>')
+
+
 def home(types, rows, logs) -> str:
     order = {"workshop": 0, "combined": 1, "regular": 2}
     rows = sorted(rows, key=lambda r: (r["date"], -order.get(r["type"], 3)), reverse=True)
@@ -360,38 +429,13 @@ def home(types, rows, logs) -> str:
 
     by_month = {}
     for r in shown:
-        by_month.setdefault(r["date"][:7], {}).setdefault(r["date"], []).append(r)
+        by_month.setdefault(r["date"][:7], []).append(r)
 
     parts = []
-    for month, days in by_month.items():
-        day_html = []
-        for d, ms in days.items():
-            items = []
-            for r in ms:
-                cls, label = status(r)
-                lg = r.get("log")
-                tname = types.get(r["type"], r["type"])
-                title = (("BIDA meeting" if r["type"] == "bida" else tname) if lg
-                         else (r.get("title") or tname))
-                highlights = tags = ""
-                if lg:
-                    hl = [plain(g) for g in lg["glance"][:3]]
-                    hl = [h if len(h) < 220 else h[:217].rsplit(" ", 1)[0] + "..." for h in hl]
-                    highlights = "<ul>" + "".join(f"<li>{esc(h)}</li>" for h in hl) + "</ul>"
-                    tags = '<div class="tags">' + "".join(
-                        f'<a class="chip" href="/topics/{slugify(t)}/">{esc(t)}</a>' for t in lg["tags"][:5]) + "</div>"
-                href = meeting_href(r)
-                ext = "" if href.startswith("/") else ' target="_blank" rel="noopener"'
-                items.append(
-                    f'<div class="mtg" data-type="{esc(r["type"])}" data-year="{d[:4]}" data-status="{cls}" '
-                    f'data-tags="{esc("|".join(lg["tags"]) if lg else "")}">'
-                    f'<div class="top"><span class="chip type {esc(r["type"])}">{esc(tname)}</span>'
-                    f'<span class="chip {cls}">{label}</span></div>'
-                    f'<a class="title" href="{esc(href)}"{ext}>{esc(title)}</a>{highlights}{tags}</div>')
-            day_html.append(
-                f'<div class="day"><div class="dnum"><b>{nice_date(d, "%-d")}</b><span>{nice_date(d, "%a")}</span></div>'
-                f'<div>{"".join(items)}</div></div>')
-        parts.append(f'<section class="month"><h2>{nice_date(month + "-01", "%B %Y")}</h2>{"".join(day_html)}</section>')
+    for month, ms in by_month.items():
+        cards = [meeting_card(r, types) for r in ms]
+        parts.append(f'<section class="month"><h2>{nice_date(month + "-01", "%B %Y")}</h2>'
+                     f'<div class="cards">{"".join(cards)}</div></section>')
 
     n_log = sum(1 for r in shown if r.get("log"))
     n_missing = sum(1 for r in shown if status(r)[0] == "s-none")
@@ -433,6 +477,11 @@ MEET_CSS = """
 .docs a{font-family:system-ui,sans-serif;font-size:.85rem;text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:0 .8rem;min-height:44px;display:inline-flex;align-items:center;transition:transform 100ms ease-out,background-color 100ms ease-out}
 .docs a:active{transform:scale(.97);background:#1c1c27}
 @media (hover:hover){.docs a:hover{border-color:#444}}
+.hero{position:relative;display:block;margin:1rem 0;border-radius:14px;overflow:hidden;aspect-ratio:16/9;max-height:360px;width:100%;background:#16161f;transition:transform 120ms ease-out}
+.hero:active{transform:scale(.99)}
+.hero img{display:block;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(10,10,15,0) 55%,rgba(10,10,15,.7))}
+.hero span{position:absolute;left:1rem;bottom:.9rem;z-index:1;font-family:system-ui,sans-serif;font-weight:600;font-size:.95rem}
 .secnav{position:sticky;top:0;z-index:5;margin:1rem -16px 0;padding:env(safe-area-inset-top) 16px 0;background:rgba(10,10,15,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.secnav{background:rgba(10,10,15,.97)}}
 .secnav::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:linear-gradient(rgba(10,10,15,.55),rgba(10,10,15,0));pointer-events:none}
@@ -531,6 +580,10 @@ def meeting_page(r, types, logs) -> str:
         + (f'<div class="out">{inline(t["outcome"])}</div>' if t["outcome"] and t["outcome"] != "n/a" else "")
         + "</div>" for i, t in enumerate(lg["topics"]))
 
+    pic = thumb({**r, "video_id": vid})
+    hero = (f'<a class="hero" href="https://www.youtube.com/watch?v={esc(vid)}" target="_blank" rel="noopener">'
+            f'<img src="{esc(pic)}" alt="" width="640" height="360" decoding="async">'
+            f'<span>&#9654; Watch the meeting</span></a>') if pic else ""
     mine = set(lg["tags"])
     rel = sorted(((len(mine & set(o["tags"])), o) for o in logs.values()
                   if o["slug"] != lg["slug"] and len(mine & set(o["tags"])) >= 3),
@@ -549,7 +602,7 @@ def meeting_page(r, types, logs) -> str:
 <div class="sans small muted" style="margin-top:1.5rem"><a href="/">Meetings</a> / {nice_date(r["date"], "%Y")}</div>
 <h1>{esc(h)}</h1>
 <div class="muted">{esc(body_name)}{(" · " + esc(lg["length"])) if lg.get("length") else ""}</div>
-<div class="docs">{"".join(docs)}</div>
+{hero}<div class="docs">{"".join(docs)}</div>
 <div class="caveat">{esc(caveat)}{notes}</div>
 <nav class="secnav" aria-label="On this page"><ul>{secnav}</ul></nav>
 <h2 id="glance">At a glance</h2>
