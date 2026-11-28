@@ -8,7 +8,13 @@
 Pictures come from YouTube's own image server (i.ytimg.com): the video's
 thumbnail, saved as assets/thumbs/<video_id>.jpg, and a frame from the middle
 of the video, saved as assets/thumbs/<video_id>-mid.jpg. Files that already
-exist are left alone, so a picture can be swapped by hand.
+exist are left alone, so a picture can be swapped by hand: save the frame you
+want as assets/thumbs/<video_id>-pick.jpg and the site uses it first.
+
+When the middle frame is a logo or a blank screen, list the video ID in
+assets/thumbs/alternates.txt (one per line). The next run saves two more
+frames, from about a quarter and three quarters of the way in, as
+<video_id>-q1.jpg and <video_id>-q3.jpg, to pick from.
 
 --list-channel reads the full list of the city's videos with yt-dlp (the
 YouTube feed only shows the latest 15) and fills in video_id on rows of
@@ -116,7 +122,18 @@ def main() -> None:
             DATA.write_text(dump(data))
 
     THUMBS.mkdir(parents=True, exist_ok=True)
+    alt_file = THUMBS / "alternates.txt"
+    alts = [l.strip() for l in alt_file.read_text().splitlines()
+            if l.strip() and not l.startswith("#")] if alt_file.exists() else []
     got = 0
+    for vid in alts:
+        for src, name in (("hq1.jpg", f"{vid}-q1.jpg"), ("hq3.jpg", f"{vid}-q3.jpg")):
+            dest = THUMBS / name
+            if not dest.exists() and not (THUMBS / f"{vid}-pick.jpg").exists():
+                data = get(f"https://i.ytimg.com/vi/{vid}/{src}")
+                if data and len(data) > 2000:
+                    dest.write_bytes(data)
+                    got += 1
     for r in rows:
         if r.get("video_id"):
             s = save_thumbs(r["video_id"])
