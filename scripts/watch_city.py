@@ -230,15 +230,19 @@ def main() -> None:
 
     problems = []
     city, videos = [], []
+    if args.save_raw:
+        Path(args.save_raw).mkdir(parents=True, exist_ok=True)
     try:
         page = fetch(AGENDA_CENTER)
         city = parse_agenda_center(page)
         if args.save_raw:
-            Path(args.save_raw).mkdir(parents=True, exist_ok=True)
             Path(args.save_raw, "agendacenter.html").write_text(page)
         if not city:
             problems.append("Agenda Center loaded but no council listings were recognized (the page layout may have changed).")
     except Exception as e:  # noqa: BLE001
+        # The city's Cloudflare turns away GitHub's servers (HTTP 403), so on
+        # GitHub this half is expected to fail. Agenda Center updates come
+        # from a run that can reach the site; YouTube still works here.
         problems.append(f"Could not read the Agenda Center: {e}")
     try:
         feed = fetch(FEED)
