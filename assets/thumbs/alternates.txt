@@ -1,0 +1,1 @@
+# Videos whose middle frame is a logo or a blank screen (one ID per line)

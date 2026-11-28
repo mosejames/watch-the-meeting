@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - "scripts/watch_city.py"
+      - "scripts/video_thumbs.py"
       - ".github/workflows/watch-city.yml"
 
 permissions:
@@ -21,7 +22,11 @@ jobs:
   watch:
     runs-on: ubuntu-latest
     steps:
+      # On a pull request from this repository, work on the PR's own branch so
+      # the pictures it fetches can be added to that branch.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.head_ref || '' }}
 
       - uses: actions/setup-python@v5
         with:
@@ -32,6 +37,30 @@ jobs:
       - name: Test run (pull request)
         if: github.event_name == 'pull_request'
         run: python3 scripts/watch_city.py --dry-run --save-raw raw
+
+      - name: Install yt-dlp (lists every video on the city's channel)
+        run: python3 -m pip install --quiet yt-dlp
+
+      - name: Fetch video pictures (pull request)
+        if: github.event_name == 'pull_request'
+        run: |
+          mkdir -p raw
+          python3 scripts/video_thumbs.py --list-channel --save-list raw/channel.json
+
+      # Pictures and video IDs are the only thing a pull request run commits,
+      # and only to a branch in this repository.
+      - name: Add the pictures to the pull request branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          if git diff --quiet -- data/meetings.json && [ -z "$(git ls-files --others --exclude-standard assets)" ]; then
+            echo "No new pictures."
+            exit 0
+          fi
+          git config user.name "CouncilWatch watcher"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/meetings.json assets/thumbs
+          git commit -m "Add meeting pictures and video links found on the city's channel"
+          git push
 
       - name: Save what was fetched (pull request)
         if: github.event_name == 'pull_request' && always()
@@ -45,6 +74,10 @@ jobs:
         if: github.event_name != 'pull_request'
         run: python3 scripts/watch_city.py --changes-file changes.md
 
+      - name: Find videos and pictures for meetings
+        if: github.event_name != 'pull_request'
+        run: python3 scripts/video_thumbs.py --list-channel
+
       - name: Rebuild the index
         if: github.event_name != 'pull_request'
         run: python3 scripts/build_index.py
@@ -52,14 +85,14 @@ jobs:
       - name: Commit the meetings list and index
         if: github.event_name != 'pull_request'
         run: |
-          if git diff --quiet -- data/meetings.json index.html; then
+          if git diff --quiet -- data index.html m topics assets && [ -z "$(git ls-files --others --exclude-standard m topics assets)" ]; then
             echo "Nothing new."
             exit 0
           fi
           git config user.name "CouncilWatch watcher"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/meetings.json index.html
-          git commit -m "Update the meetings list from the city and YouTube"
+          git add data/meetings.json data/search.json index.html m topics assets/thumbs
+          git commit -m "Update the meetings list and pages from the city and YouTube"
           git push
 
       - name: Post new items to the watcher issue

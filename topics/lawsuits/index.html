@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Lawsuits | Council Watch</title>
+<meta name="description" content="Lawsuits across College Park council meetings.">
+<style>
+:root{--bg:#0a0a0f;--panel:#12121a;--line:rgba(255,255,255,.08);--text:#e0e0e0;--muted:#8a8a96;--red:#c41e3a;--chip:#1c1c27}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;line-height:1.55;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+a,button,input,select,label{touch-action:manipulation}
+button,input,select{font-family:system-ui,-apple-system,sans-serif}
+:focus-visible{outline:2px solid #ff5b52;outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:0;background:var(--red);color:#fff;padding:.6rem 1rem;font-family:system-ui,sans-serif;z-index:20}
+.skip:focus{left:max(8px,env(safe-area-inset-left))}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.header{text-align:center;padding:calc(2.5rem + env(safe-area-inset-top)) 1rem 1.5rem;border-bottom:1px solid var(--line)}
+.logo{font-size:2.2rem;font-weight:700;letter-spacing:-.025em;line-height:1.1;text-decoration:none}
+.logo span{color:var(--red)}
+.tagline{color:var(--muted);font-size:.95rem;margin-top:.4rem;font-style:italic}
+.nav{display:flex;gap:.4rem;justify-content:center;margin-top:.6rem;font-size:.9rem}
+.nav a{color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 .6rem;border-radius:8px}
+.nav a[aria-current]{color:var(--text)}
+.footer{text-align:center;padding:2rem 2rem calc(2rem + env(safe-area-inset-bottom));color:#777;font-size:.8rem;margin-top:3rem;border-top:1px solid var(--line)}
+.chip{display:inline-block;font-family:system-ui,sans-serif;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:.15rem .5rem;border-radius:999px;background:var(--chip);color:var(--muted);white-space:nowrap;text-decoration:none}
+a.chip{transition:transform 100ms ease-out,background-color 100ms ease-out}
+a.chip:active{transform:scale(.96);background:#2a2a38;color:var(--text)}
+@media (pointer:coarse){a.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 .9rem;font-size:.75rem}.tags,.card .tags{gap:.5rem}}
+@media (hover:hover){.nav a:hover{color:var(--text)}a.chip:hover{color:var(--text)}}
+.tnum,.t,.dnum,.line .d{font-variant-numeric:tabular-nums}
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 .9rem;border-radius:999px;background:rgba(28,28,39,.8);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border:1px solid rgba(255,255,255,.12);color:var(--text);font-family:system-ui,sans-serif;font-size:.85rem;text-decoration:none;opacity:0;pointer-events:none;transition:opacity 160ms ease-out,transform 100ms ease-out}
+.totop.on{opacity:1;pointer-events:auto}
+.totop:active{transform:scale(.96)}
+@keyframes cw-in{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes cw-fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-name:cw-fade!important}a.chip:active,.totop:active{transform:none}}
+@media (prefers-reduced-transparency:reduce){.totop{background:#1c1c27;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){:root{--muted:#c0c0cc;--line:rgba(255,255,255,.35)}.chip{border:1px solid rgba(255,255,255,.5)}.totop{background:#1c1c27;border-color:#aaa;-webkit-backdrop-filter:none;backdrop-filter:none}}
+.chip.type{color:#fff;background:#2a2a38}
+.chip.workshop{background:#24415f}.chip.special{background:#5a3b16}.chip.combined{background:#2f3d57}.chip.budget{background:#3d2f57}.chip.bida{background:#2f4a3a}.chip.retreat{background:#4a3a2f}
+.chip.s-log{background:var(--red);color:#fff}.chip.s-page{background:#3a1d24;color:#f2b8c2}.chip.s-video{background:#22222e}.chip.s-none{background:transparent;border:1px solid var(--line)}
+.sans{font-family:system-ui,-apple-system,sans-serif}
+h1{font-size:1.9rem;line-height:1.15;letter-spacing:-.02em;margin:2rem 0 .5rem}
+h2{font-size:1.25rem;line-height:1.25;letter-spacing:-.01em;margin:2rem 0 .8rem;padding-bottom:.4rem;border-bottom:1px solid var(--line)}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+
+.line{display:grid;grid-template-columns:7.5rem 1fr;gap:1rem;padding:.8rem 0;border-top:1px solid var(--line)}
+.line .d{font-family:system-ui,sans-serif;font-size:.85rem}
+.line .d a{text-decoration:none;color:var(--red);font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+.line .d a:active,.list a:active{opacity:.65}
+.line .d div{color:var(--muted);font-size:.75rem}
+.list a{display:flex;align-items:center;min-height:44px;padding:.3rem 0;border-top:1px solid var(--line);text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.6rem;margin-top:1rem}
+.grid a{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;text-decoration:none;transition:transform 100ms ease-out,background-color 100ms ease-out}
+.grid a:active{transform:scale(.98);background:#181822}
+.grid a span{display:block;color:var(--muted);font-size:.8rem;font-family:system-ui,sans-serif}
+@media (max-width:560px){.line{grid-template-columns:1fr;gap:.2rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="header" id="top">
+  <a class="logo" href="/">Council<span>Watch</span></a>
+  <div class="tagline">Watching the meetings so you don't have to, College Park, GA</div>
+  <nav class="nav sans" aria-label="Site"><a href="/">Meetings</a><a href="/topics/" aria-current="page">Topics</a><a href="/countdown/">The Countdown</a></nav>
+</div>
+<main id="main">
+<div class="wrap">
+<div class="sans small muted" style="margin-top:1.5rem"><a href="/topics/">Topics</a></div>
+<h1>Lawsuits</h1>
+<div class="muted">5 logged meetings touched this subject.</div>
+<h2>How it moved, meeting by meeting</h2><div class="line"><div class="d"><a href="/m/2026-03-11-bida/">Mar 11, 2026</a><div>BIDA</div></div><div>Keller Williams litigation update deferred to April (attorney Clint Rucker to report).</div></div>
+<h2>Every logged meeting on this subject</h2>
+<div class="list"><a href="/m/2026-10-05-regular/">Oct 5, 2026, Regular Session</a><a href="/m/2026-06-15-regular/">Jun 15, 2026, Regular Session</a><a href="/m/2026-03-23-regular/">Mar 23, 2026, Regular Session</a><a href="/m/2026-03-11-bida/">Mar 11, 2026, BIDA</a><a href="/m/2026-03-02-regular/">Mar 2, 2026, Regular Session</a></div>
+</div>
+</main>
+<a class="totop" href="#top" aria-label="Back to top">&uarr; Top</a>
+<div class="footer">CouncilWatch.app, civic accountability through transparency</div>
+<script>
+(function(){
+  var b=document.querySelector('.totop');if(!b)return;
+  var on=false;
+  function f(){var s=window.scrollY>window.innerHeight*1.5;if(s!==on){on=s;b.classList.toggle('on',s);}}
+  window.addEventListener('scroll',f,{passive:true});f();
+})();
+</script>
+</body>
+</html>
