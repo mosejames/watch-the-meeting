@@ -29,3 +29,19 @@ All content sourced from the [City of College Park official YouTube channel](htt
 ---
 
 *Part of the [CP Money Trail](https://cpmoneytrail.com) project.*
+
+## The meetings list
+
+`data/meetings.json` is the list of every College Park meeting CouncilWatch tracks: one row per meeting, with the real date and type (regular session, workshop, special called, budget, retreat) taken from the city's Agenda Center or the YouTube title, and the CouncilWatch page when one exists.
+
+The index page is built from it:
+
+```
+python3 scripts/build_index.py          # rebuild index.html
+python3 scripts/build_index.py --check  # fail if index.html is out of date
+```
+
+- Each meeting gets one card, labeled with its real date and type.
+- Re-published copies of the same video are listed under `duplicates` and left off the index. Their pages stay online so old links keep working.
+- City meetings with no page yet show under "Not on CouncilWatch yet".
+- A page the admin app publishes that isn't in the list still gets a card, plus a warning to add its row. If the admin app rewrites `index.html`, running the script again restores the list.

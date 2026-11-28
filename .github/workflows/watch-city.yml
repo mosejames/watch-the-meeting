@@ -1,0 +1,77 @@
+name: Watch the city for council meetings
+
+on:
+  schedule:
+    - cron: "0 11 * * *"   # every day, 6 AM Eastern
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "scripts/watch_city.py"
+      - ".github/workflows/watch-city.yml"
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: watch-city
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # On a pull request this only checks that the city and YouTube can be
+      # reached and parsed. Nothing is committed.
+      - name: Test run (pull request)
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/watch_city.py --dry-run --save-raw raw
+
+      - name: Save what was fetched (pull request)
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fetched-pages
+          path: raw/
+          if-no-files-found: ignore
+
+      - name: Check the city and YouTube
+        if: github.event_name != 'pull_request'
+        run: python3 scripts/watch_city.py --changes-file changes.md
+
+      - name: Rebuild the index
+        if: github.event_name != 'pull_request'
+        run: python3 scripts/build_index.py
+
+      - name: Commit the meetings list and index
+        if: github.event_name != 'pull_request'
+        run: |
+          if git diff --quiet -- data/meetings.json index.html; then
+            echo "Nothing new."
+            exit 0
+          fi
+          git config user.name "CouncilWatch watcher"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/meetings.json index.html
+          git commit -m "Update the meetings list from the city and YouTube"
+          git push
+
+      - name: Post new items to the watcher issue
+        if: github.event_name != 'pull_request' && hashFiles('changes.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="New council meetings and files"
+          num=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          body="$(date -u +%Y-%m-%d)"$'\n\n'"$(cat changes.md)"
+          if [ -z "$num" ]; then
+            gh issue create --title "$title" --body "$body"
+          else
+            gh issue comment "$num" --body "$body"
+          fi
