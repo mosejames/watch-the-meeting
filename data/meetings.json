@@ -3,7 +3,7 @@
   "sources": {
     "agenda_center": "https://www.collegeparkga.gov/AgendaCenter",
     "youtube_channel": "https://www.youtube.com/channel/UCggBKa8lRgxr0m6ao_Zk89w",
-    "city_list_checked": "2026-11-28"
+    "city_list_checked": "2026-11-29"
   },
   "types": {
     "regular": "Regular Session",
@@ -15,6 +15,13 @@
     "bida": "BIDA"
   },
   "meetings": [
+    {"date": "2024-06-11", "type": "regular", "city": false, "video_id": "hQGRTR_dZ9k", "page": "meetings/2024-06-11/hQGRTR/", "title": "City Council Meeting - June 11, 2024", "note": "Folder uses a cut-off video ID; the full ID is hQGRTR_dZ9k, which also fixes the broken thumbnail."},
+    {"date": "2024-09-03", "type": "regular", "city": false, "video_id": "qUCcR3xTWRg", "page": "meetings/2024-09-03/qUCcR3xTWRg/", "title": "City of College Park - City Council Meeting - September 3, 2024"},
+    {"date": "2025-07-09", "type": "bida", "city": false, "video_id": "5GTwGmYdxxU", "page": "meetings/2025-01-XX/5GTwGmYdxxU/", "title": "City of College Park - BIDA Meeting - July 9, 2025", "note": "Page folder says 2025-01-XX; the meeting was Jul 9, 2025."},
+    {"date": "2025-08-04", "type": "combined", "city": false, "video_id": "5aodkD3W0ZY", "page": "meetings/2025-08-04/5aodkD3W0ZY/", "title": "City of College Park - City Council Workshop and Meeting - August 4, 2025", "note": "YouTube title says August 5; the page and the Monday schedule say August 4."},
+    {"date": "2025-10-06", "type": "regular", "city": false, "video_id": "iLhI-r7uznc", "page": "meetings/2025-10-06/iLhI-r7uznc/", "title": "City of College Park - City Council Meeting - October 6, 2025"},
+    {"date": "2025-10-06", "type": "workshop", "city": false, "video_id": "gUQfI0dFRno", "page": "meetings/2024-10-16/gUQfI0dFRno/", "title": "City of College Park - City Council Work Shop Meeting - October 6, 2025", "note": "Page folder says 2024-10-16; the meeting was Oct 6, 2025."},
+    {"date": "2025-11-17", "type": "regular", "city": false, "video_id": "szlehD0eLgg", "page": "meetings/2024-11-18/szlehD0eLgg/", "title": "City of College Park - City Council Meeting - November 17, 2025", "note": "Page folder says 2024-11-18; the meeting was Nov 17, 2025."},
     {"date": "2026-01-05", "type": "regular", "city": true, "video_id": "LOfQsdVgfrg", "title": "City of College Park - City Council Meeting - January 5, 2026"},
     {"date": "2026-01-05", "type": "workshop", "city": true},
     {"date": "2026-01-09", "type": "retreat", "city": true},
@@ -44,8 +51,8 @@
     {"date": "2026-06-01", "type": "regular", "city": true, "video_id": "2pZdlKl150k", "title": "City of College Park - City Council Meeting - June 1, 2026"},
     {"date": "2026-06-01", "type": "workshop", "city": true},
     {"date": "2026-06-15", "type": "regular", "city": true, "video_id": "ygE0-yFNfJg", "page": "meetings/2026-06-15/ygE0-yFNfJg/", "title": "City of College Park - City Council Meeting - June 15, 2026"},
-    {"date": "2026-06-15", "type": "workshop", "city": true},
     {"date": "2026-06-15", "type": "special", "city": true},
+    {"date": "2026-06-15", "type": "workshop", "city": true},
     {"date": "2026-06-28", "type": "special", "city": true, "video_id": "HzXDsMVjVMg", "title": "City of College Park - Special Called City Council Meeting - June 28, 2026"},
     {"date": "2026-08-03", "type": "regular", "city": true},
     {"date": "2026-08-03", "type": "workshop", "city": true},
@@ -61,13 +68,6 @@
     {"date": "2026-11-02", "type": "regular", "city": true, "video_id": "rpgnQaZJEDk", "title": "City Council Workshop and Meeting- November 2, 2026"},
     {"date": "2026-11-02", "type": "workshop", "city": true},
     {"date": "2026-11-16", "type": "regular", "city": true},
-    {"date": "2026-11-16", "type": "workshop", "city": true, "video_id": "Fle-uUIfcEk", "title": "City of College Park Work Session and City Council Meeting - November 16, 2026"},
-    {"date": "2025-11-17", "type": "regular", "city": false, "video_id": "szlehD0eLgg", "page": "meetings/2024-11-18/szlehD0eLgg/", "title": "City of College Park - City Council Meeting - November 17, 2025", "note": "Page folder says 2024-11-18; the meeting was Nov 17, 2025."},
-    {"date": "2025-10-06", "type": "regular", "city": false, "video_id": "iLhI-r7uznc", "page": "meetings/2025-10-06/iLhI-r7uznc/", "title": "City of College Park - City Council Meeting - October 6, 2025"},
-    {"date": "2025-10-06", "type": "workshop", "city": false, "video_id": "gUQfI0dFRno", "page": "meetings/2024-10-16/gUQfI0dFRno/", "title": "City of College Park - City Council Work Shop Meeting - October 6, 2025", "note": "Page folder says 2024-10-16; the meeting was Oct 6, 2025."},
-    {"date": "2025-08-04", "type": "combined", "city": false, "video_id": "5aodkD3W0ZY", "page": "meetings/2025-08-04/5aodkD3W0ZY/", "title": "City of College Park - City Council Workshop and Meeting - August 4, 2025", "note": "YouTube title says August 5; the page and the Monday schedule say August 4."},
-    {"date": "2025-07-09", "type": "bida", "city": false, "video_id": "5GTwGmYdxxU", "page": "meetings/2025-01-XX/5GTwGmYdxxU/", "title": "City of College Park - BIDA Meeting - July 9, 2025", "note": "Page folder says 2025-01-XX; the meeting was Jul 9, 2025."},
-    {"date": "2024-09-03", "type": "regular", "city": false, "video_id": "qUCcR3xTWRg", "page": "meetings/2024-09-03/qUCcR3xTWRg/", "title": "City of College Park - City Council Meeting - September 3, 2024"},
-    {"date": "2024-06-11", "type": "regular", "city": false, "video_id": "hQGRTR_dZ9k", "page": "meetings/2024-06-11/hQGRTR/", "title": "City Council Meeting - June 11, 2024", "note": "Folder uses a cut-off video ID; the full ID is hQGRTR_dZ9k, which also fixes the broken thumbnail."}
+    {"date": "2026-11-16", "type": "workshop", "city": true, "video_id": "Fle-uUIfcEk", "title": "City of College Park Work Session and City Council Meeting - November 16, 2026"}
   ]
 }
