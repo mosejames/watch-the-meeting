@@ -213,10 +213,11 @@ def status(r):
 
 
 def meeting_href(r):
-    if r.get("log"):
-        return f'/m/{r["slug"]}/'
+    # The newspaper-style report comes first; the topic log is a second link.
     if r.get("page"):
         return f'/{r["page"]}'
+    if r.get("log"):
+        return f'/m/{r["slug"]}/'
     if r.get("video_id"):
         return f'https://www.youtube.com/watch?v={r["video_id"]}'
     links = r.get("links", {})
@@ -290,6 +291,14 @@ HOME_CSS = """
 .card li::before{content:"";position:absolute;left:0;top:.55em;width:4px;height:4px;border-radius:50%;background:var(--red)}
 .card .tags{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:.3rem;margin-top:auto;padding-top:.2rem}
 .card .none{font-size:.85rem;color:var(--muted);font-family:system-ui,sans-serif}
+.card .dek{font-size:.95rem;line-height:1.45;color:#c8c8d0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .inside{display:flex;flex-direction:column;gap:.3rem;font-size:.88rem;line-height:1.35;border-top:1px solid var(--line);padding-top:.55rem}
+.card .inside b{font-family:system-ui,sans-serif;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.card .inside span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#d8d8e0}
+.card .foot{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:.2rem 1rem;margin-top:auto;padding-top:.3rem;font-family:system-ui,sans-serif;font-size:.85rem}
+.card .foot a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:600;color:#ff5b52}
+.card .foot a.alt{color:var(--muted);font-weight:500}
+.card .foot a:active{opacity:.65}
 @media (hover:hover){.card:hover{border-color:rgba(255,255,255,.2)}.card:hover .pic img{transform:scale(1.03)}.card h3 a:hover{text-decoration:underline}}
 @media (prefers-reduced-transparency:reduce){.card .when{background:#0a0a0f;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-contrast:more){.card{border-color:#888}.card .pic::after{display:none}}
@@ -389,6 +398,26 @@ def thumb(r):
     return None
 
 
+def report_summary(page):
+    """Headline, teaser, finding count and next stories from a findings page."""
+    f = ROOT / page / "index.html"
+    if not page or not f.exists():
+        return None
+    h = f.read_text(errors="replace")
+
+    def grab(cls, n=1):
+        out = re.findall(r'class="%s"[^>]*>(.*?)</' % cls, h, re.S)
+        return [html.unescape(re.sub(r"<[^>]+>", "", x)).strip() for x in out[:n]]
+    head = grab("lead-headline")
+    if not head or not head[0]:
+        return None
+    teaser = grab("lead-teaser")
+    count = grab("meeting-count")
+    more = [t for t in grab("card-title", 4) if t and t != head[0]][:2]
+    return {"headline": head[0], "teaser": teaser[0] if teaser else "",
+            "count": count[0] if count else "", "more": more}
+
+
 def meeting_card(r, types) -> str:
     cls, label = status(r)
     lg = r.get("log")
@@ -400,13 +429,26 @@ def meeting_card(r, types) -> str:
     pic = thumb(r)
     if pic:
         img = (f'<img src="{esc(pic)}" alt="" loading="lazy" decoding="async" width="640" height="360">'
-               '<span class="play">&#9654; Video</span>')
+               + ('<span class="play">&#9654; Video</span>' if "youtube.com" in href else ""))
     else:
         note = "Video coming" if r.get("city") and not r.get("video_id") else "No picture yet"
         img = (f'<div class="ph {esc(r["type"])}"><b>{nice_date(d, "%-d")}</b>'
                f'<span>{nice_date(d, "%b")} &middot; {note}</span></div>')
     body = ""
-    if lg:
+    rep_ = report_summary(r.get("page")) if r.get("page") else None
+    headline = f'{title}, {nice_date(d, "%B %-d")}'
+    if rep_:
+        headline = rep_["headline"]
+        if rep_["teaser"]:
+            body += f'<p class="dek">{esc(rep_["teaser"])}</p>'
+        if rep_["more"]:
+            body += ('<div class="inside"><b>Also inside</b>'
+                     + "".join(f"<span>{esc(t)}</span>" for t in rep_["more"]) + "</div>")
+        foot = f'<a class="more" href="{esc(href)}">Read the report{(" &middot; " + esc(rep_["count"])) if rep_["count"] else ""}</a>'
+        if lg:
+            foot += f'<a class="more alt" href="/m/{esc(r["slug"])}/">Every topic</a>'
+        body += f'<div class="foot">{foot}</div>'
+    elif lg:
         hl = [plain(g) for g in lg["glance"][:2]]
         body += "<ul>" + "".join(f"<li>{esc(h)}</li>" for h in hl) + "</ul>"
         body += '<div class="tags">' + "".join(
@@ -422,7 +464,7 @@ def meeting_card(r, types) -> str:
             f'<div class="pic">{img}<span class="when">{nice_date(d, "%a, %b %-d")}</span>'
             f'<span class="chip {cls} cov">{label}</span></div>'
             f'<div class="bd"><div class="top"><span class="chip type {esc(r["type"])}">{esc(tname)}</span></div>'
-            f'<h3><a href="{esc(href)}"{ext}>{esc(title)}, {nice_date(d, "%B %-d")}</a></h3>{body}</div></article>')
+            f'<h3><a href="{esc(href)}"{ext}>{esc(headline)}</a></h3>{body}</div></article>')
 
 
 def home(types, rows, logs) -> str:
