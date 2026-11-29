@@ -408,12 +408,19 @@ def report_summary(page):
     def grab(cls, n=1):
         out = re.findall(r'class="%s"[^>]*>(.*?)</' % cls, h, re.S)
         return [html.unescape(re.sub(r"<[^>]+>", "", x)).strip() for x in out[:n]]
-    head = grab("lead-headline")
+    # Older reports (before 2026) use lead-title, lead-excerpt and h4 story titles.
+    stories = grab("card-title", 4) or [
+        html.unescape(re.sub(r"<[^>]+>", "", x)).strip()
+        for x in re.findall(r'class="med-card".*?<h4>(.*?)</h4>', h, re.S)[:4]]
+    head = grab("lead-headline") or grab("lead-title") or stories[:1]
     if not head or not head[0]:
         return None
-    teaser = grab("lead-teaser")
+    teaser = grab("lead-teaser") or grab("lead-excerpt") or grab("med-excerpt")
     count = grab("meeting-count")
-    more = [t for t in grab("card-title", 4) if t and t != head[0]][:2]
+    if not count:
+        n = len(set(re.findall(r"openCard\('([^']+)'\)", h)))
+        count = [f"{n} findings"] if n else []
+    more = [t for t in stories if t and t != head[0]][:2]
     return {"headline": head[0], "teaser": teaser[0] if teaser else "",
             "count": count[0] if count else "", "more": more}
 
