@@ -16,4 +16,4 @@
 <script>
 const screens=[...document.querySelectorAll('.screen')];const originals=new Map(screens.map(s=>[s,s.innerHTML]));
 function wire(s){s.querySelector('button').addEventListener('click',()=>{screens.forEach(other=>{if(other!==s&&other.querySelector('iframe')){other.innerHTML=originals.get(other);wire(other)}});const f=document.createElement('iframe');f.title=s.dataset.title;f.src=`https://www.youtube-nocookie.com/embed/rgbMWy19pxw?start=${s.dataset.start}&end=${s.dataset.end}&autoplay=1&rel=0&playsinline=1`;f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';s.replaceChildren(f);f.focus()})}screens.forEach(wire);
-</script></body></html>
+</script><script src="/assets/notice.js" defer></script></body></html>

@@ -150,7 +150,7 @@ def shell(title: str, body: str, desc: str = "", extra_head: str = "", nav: str 
 <a class="totop" href="#top" aria-label="Back to top">&uarr; Top</a>
 <div class="footer">CouncilWatch.app, civic accountability through transparency</div>
 <script>{SHELL_JS}</script>
-</body>
+<script src="/assets/notice.js" defer></script></body>
 </html>
 """
 
@@ -780,7 +780,27 @@ def main() -> None:
     for p in stale:
         (ROOT / p).parent.mkdir(parents=True, exist_ok=True)
         (ROOT / p).write_text(pages[p])
-    print(f"{len(pages)} pages built, {len(stale)} changed.")
+    tagged = add_notice_everywhere()
+    print(f"{len(pages)} pages built, {len(stale)} changed, notice added to {tagged}.")
+
+
+NOTICE_TAG = '<script src="/assets/notice.js" defer></script>'
+
+
+def add_notice_everywhere() -> int:
+    """Make sure every published page loads the shared AI and corrections notice,
+    including meeting pages the publishing pipeline writes."""
+    n = 0
+    for f in ROOT.rglob("index.html"):
+        if ".git" in f.parts:
+            continue
+        html = f.read_text(encoding="utf-8")
+        if NOTICE_TAG in html or "</body>" not in html:
+            continue
+        i = html.rfind("</body>")
+        f.write_text(html[:i] + NOTICE_TAG + html[i:], encoding="utf-8")
+        n += 1
+    return n
 
 
 if __name__ == "__main__":

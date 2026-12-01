@@ -38,4 +38,4 @@ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(D.s),iterations:D.i,
 const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u(D.v)},k,u(D.c));
 const html=new TextDecoder().decode(pt);document.open();document.write(html);document.close();}
 catch(err){m.textContent='Wrong password.';b.disabled=false;b.textContent='Unlock';}};
-</script></body></html>
+</script><script src="/assets/notice.js" defer></script></body></html>
