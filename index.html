@@ -2,251 +2,363 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<title>Council Watch: College Park, GA</title>
-<meta name="description" content="Every College Park, GA council meeting, workshop and special meeting, with what happened and where to find it.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Council Watch — College Park, GA</title>
 <style>
-:root{--bg:#0a0a0f;--panel:#12121a;--line:rgba(255,255,255,.08);--text:#e0e0e0;--muted:#8a8a96;--red:#c41e3a;--chip:#1c1c27}
-*{margin:0;padding:0;box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;line-height:1.55;-webkit-tap-highlight-color:transparent}
-a{color:inherit}
-a,button,input,select,label{touch-action:manipulation}
-button,input,select{font-family:system-ui,-apple-system,sans-serif}
-:focus-visible{outline:2px solid #ff5b52;outline-offset:2px;border-radius:4px}
-.skip{position:absolute;left:-999px;top:0;background:var(--red);color:#fff;padding:.6rem 1rem;font-family:system-ui,sans-serif;z-index:20}
-.skip:focus{left:max(8px,env(safe-area-inset-left))}
-.wrap{max-width:1000px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
-.header{text-align:center;padding:calc(2.5rem + env(safe-area-inset-top)) 1rem 1.5rem;border-bottom:1px solid var(--line)}
-.logo{font-size:2.2rem;font-weight:700;letter-spacing:-.025em;line-height:1.1;text-decoration:none}
-.logo span{color:var(--red)}
-.tagline{color:var(--muted);font-size:.95rem;margin-top:.4rem;font-style:italic}
-.nav{display:flex;gap:.4rem;justify-content:center;margin-top:.6rem;font-size:.9rem}
-.nav a{color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 .6rem;border-radius:8px}
-.nav a[aria-current]{color:var(--text)}
-.footer{text-align:center;padding:2rem 2rem calc(2rem + env(safe-area-inset-bottom));color:#777;font-size:.8rem;margin-top:3rem;border-top:1px solid var(--line)}
-.chip{display:inline-block;font-family:system-ui,sans-serif;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:.15rem .5rem;border-radius:999px;background:var(--chip);color:var(--muted);white-space:nowrap;text-decoration:none}
-a.chip{transition:transform 100ms ease-out,background-color 100ms ease-out}
-a.chip:active{transform:scale(.96);background:#2a2a38;color:var(--text)}
-@media (pointer:coarse){a.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 .9rem;font-size:.75rem}.tags,.card .tags{gap:.5rem}}
-@media (hover:hover){.nav a:hover{color:var(--text)}a.chip:hover{color:var(--text)}}
-.tnum,.t,.dnum,.line .d{font-variant-numeric:tabular-nums}
-.totop{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 .9rem;border-radius:999px;background:rgba(28,28,39,.8);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border:1px solid rgba(255,255,255,.12);color:var(--text);font-family:system-ui,sans-serif;font-size:.85rem;text-decoration:none;opacity:0;pointer-events:none;transition:opacity 160ms ease-out,transform 100ms ease-out}
-.totop.on{opacity:1;pointer-events:auto}
-.totop:active{transform:scale(.96)}
-@keyframes cw-in{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
-@keyframes cw-fade{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-name:cw-fade!important}a.chip:active,.totop:active{transform:none}}
-@media (prefers-reduced-transparency:reduce){.totop{background:#1c1c27;-webkit-backdrop-filter:none;backdrop-filter:none}}
-@media (prefers-contrast:more){:root{--muted:#c0c0cc;--line:rgba(255,255,255,.35)}.chip{border:1px solid rgba(255,255,255,.5)}.totop{background:#1c1c27;border-color:#aaa;-webkit-backdrop-filter:none;backdrop-filter:none}}
-.chip.type{color:#fff;background:#2a2a38}
-.chip.workshop{background:#24415f}.chip.special{background:#5a3b16}.chip.combined{background:#2f3d57}.chip.budget{background:#3d2f57}.chip.bida{background:#2f4a3a}.chip.retreat{background:#4a3a2f}
-.chip.s-log{background:var(--red);color:#fff}.chip.s-page{background:#3a1d24;color:#f2b8c2}.chip.s-video{background:#22222e}.chip.s-none{background:transparent;border:1px solid var(--line)}
-.sans{font-family:system-ui,-apple-system,sans-serif}
-h1{font-size:1.9rem;line-height:1.15;letter-spacing:-.02em;margin:2rem 0 .5rem}
-h2{font-size:1.25rem;line-height:1.25;letter-spacing:-.01em;margin:2rem 0 .8rem;padding-bottom:.4rem;border-bottom:1px solid var(--line)}
-.muted{color:var(--muted)}
-.small{font-size:.85rem}
-
-.featured{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin:1.5rem 0}
-.feat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;text-decoration:none;transition:transform 100ms ease-out,background-color 100ms ease-out}
-.feat:active{transform:scale(.985);background:#181822}
-.feat h3{color:#ff5b52;font-size:1.1rem;letter-spacing:-.01em}
-.tools-edge{height:1px}
-.tools{position:sticky;top:0;z-index:5;margin:0 -16px;padding:calc(.7rem + env(safe-area-inset-top)) 16px .7rem;background:rgba(10,10,15,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tools{background:rgba(10,10,15,.97)}}
-.tools::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:linear-gradient(rgba(10,10,15,.55),rgba(10,10,15,0));pointer-events:none;opacity:0;transition:opacity 160ms ease-out}
-.tools.stuck::after{opacity:1}
-.tools input,.tools select,.fbtn,.fclear{font-size:1rem;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:0 .75rem;min-height:44px}
-.tools input{flex:1 1 220px;min-width:0}
-.tools select{flex:0 1 auto;max-width:100%}
-.fbtn,.fclear{cursor:pointer;font-weight:600;transition:transform 100ms ease-out,background-color 100ms ease-out}
-.fbtn:active,.fclear:active{transform:scale(.97);background:#1c1c27}
-.fbtn{display:none}
-.fbtn[aria-expanded="true"]{background:#22222e;border-color:rgba(255,255,255,.2)}
-.fclear{background:transparent;color:var(--muted)}
-.fpanel{display:contents}
-.counts{font-size:.8rem;color:var(--muted);width:100%}
-#results{margin:1rem 0}
-#results .msg{padding:1rem 0;color:var(--muted);font-family:system-ui,sans-serif;font-size:.9rem}
-#results .hit{padding:.6rem 0;border-bottom:1px solid var(--line)}
-#results .hit a.t{color:var(--red);font-weight:700;font-family:system-ui,sans-serif;font-size:.85rem;text-decoration:none;margin-right:.4rem;display:inline-flex;align-items:center;min-height:44px}
-#results .hit a{text-decoration:none}
-#results .hit a:active{opacity:.65}
-@media (max-width:640px){
-  .fbtn{display:inline-flex;align-items:center;gap:.4rem;flex:0 0 auto}
-  .tools input{flex:1 1 0}
-  .fpanel{display:none;width:100%;flex-wrap:wrap;gap:.5rem;transform-origin:top right}
-  .fpanel.open{display:flex;animation:cw-in 160ms ease-out}
-  .fpanel select{flex:1 1 calc(50% - .25rem);min-width:0}
-  .fpanel .fclear{flex:1 1 100%}
-}
-@media (prefers-reduced-transparency:reduce){.tools{background:rgba(10,10,15,.98);-webkit-backdrop-filter:none;backdrop-filter:none}}
-@media (prefers-contrast:more){.tools{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid #aaa}.tools::after{display:none}}
-.month{margin-top:2rem}
-.month>h2{font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-family:system-ui,sans-serif;border:0;margin-bottom:.9rem}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:1rem}
-.card{position:relative;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform 120ms ease-out,border-color 120ms ease-out}
-.card:active{transform:scale(.985)}
-.card .pic{position:relative;aspect-ratio:16/9;background:#16161f;overflow:hidden}
-.card .pic img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 200ms ease-out}
-.card .pic::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(rgba(10,10,15,0),rgba(10,10,15,.55));pointer-events:none}
-.card .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;font-family:system-ui,sans-serif;color:rgba(255,255,255,.85);background:linear-gradient(135deg,#2a2a38,#14141c)}
-.card .ph b{font-size:2.4rem;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.card .ph span{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.6)}
-.card .ph.workshop{background:linear-gradient(135deg,#24415f,#14141c)}.card .ph.special{background:linear-gradient(135deg,#5a3b16,#14141c)}
-.card .ph.combined{background:linear-gradient(135deg,#2f3d57,#14141c)}.card .ph.budget{background:linear-gradient(135deg,#3d2f57,#14141c)}
-.card .ph.bida{background:linear-gradient(135deg,#2f4a3a,#14141c)}.card .ph.retreat{background:linear-gradient(135deg,#4a3a2f,#14141c)}
-.card .when{position:absolute;left:.6rem;top:.6rem;z-index:1;font-family:system-ui,sans-serif;font-size:.8rem;font-weight:600;padding:.25rem .55rem;border-radius:8px;background:rgba(10,10,15,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-variant-numeric:tabular-nums}
-.card .cov{position:absolute;right:.6rem;bottom:.6rem;z-index:1}
-.card .play{position:absolute;left:.6rem;bottom:.6rem;z-index:1;font-family:system-ui,sans-serif;font-size:.75rem;color:rgba(255,255,255,.9)}
-.card .bd{display:flex;flex-direction:column;gap:.5rem;padding:.85rem 1rem 1rem;flex:1}
-.card .top{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
-.card h3{font-size:1.1rem;line-height:1.25;letter-spacing:-.01em;font-weight:700}
-.card h3 a{text-decoration:none}
-.card h3 a::after{content:"";position:absolute;inset:0;z-index:1}
-.card h3 a:focus-visible{outline:none}
-.card:has(h3 a:focus-visible){outline:2px solid #ff5b52;outline-offset:2px}
-.card ul{list-style:none;display:flex;flex-direction:column;gap:.35rem;color:#c8c8d0;font-size:.9rem;line-height:1.4}
-.card li{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-left:.8rem;position:relative}
-.card li::before{content:"";position:absolute;left:0;top:.55em;width:4px;height:4px;border-radius:50%;background:var(--red)}
-.card .tags{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:.3rem;margin-top:auto;padding-top:.2rem}
-.card .none{font-size:.85rem;color:var(--muted);font-family:system-ui,sans-serif}
-.card .dek{font-size:.95rem;line-height:1.45;color:#c8c8d0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.card .inside{display:flex;flex-direction:column;gap:.3rem;font-size:.88rem;line-height:1.35;border-top:1px solid var(--line);padding-top:.55rem}
-.card .inside b{font-family:system-ui,sans-serif;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
-.card .inside span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#d8d8e0}
-.card .foot{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:.2rem 1rem;margin-top:auto;padding-top:.3rem;font-family:system-ui,sans-serif;font-size:.85rem}
-.card .foot a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:600;color:#ff5b52}
-.card .foot a.alt{color:var(--muted);font-weight:500}
-.card .foot a:active{opacity:.65}
-@media (hover:hover){.card:hover{border-color:rgba(255,255,255,.2)}.card:hover .pic img{transform:scale(1.03)}.card h3 a:hover{text-decoration:underline}}
-@media (prefers-reduced-transparency:reduce){.card .when{background:#0a0a0f;-webkit-backdrop-filter:none;backdrop-filter:none}}
-@media (prefers-contrast:more){.card{border-color:#888}.card .pic::after{display:none}}
-@media (prefers-reduced-motion:reduce){.card:active{transform:none}.card:hover .pic img{transform:none}}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#0a0a0f; color:#e0e0e0; font-family:Georgia,'Times New Roman',serif; min-height:100vh; }
+.header { text-align:center; padding:3rem 1rem 2rem; border-bottom:1px solid rgba(255,255,255,0.08); }
+.logo { font-size:2.2rem; font-weight:700; letter-spacing:-0.5px; }
+.logo span { color:#c41e3a; }
+.tagline { color:#888; font-size:0.95rem; margin-top:0.5rem; font-style:italic; }
+.grid { max-width:1000px; margin:2rem auto; padding:0 1rem; display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:1.5rem; }
+.card { background:#12121a; border-radius:10px; overflow:hidden; text-decoration:none; color:inherit; transition:transform 0.2s, box-shadow 0.2s; border:1px solid rgba(255,255,255,0.06); }
+.card:hover { transform:translateY(-3px); box-shadow:0 8px 30px rgba(0,0,0,0.4); }
+.thumb { width:100%; height:180px; background-size:cover; background-position:center; }
+.card-body { padding:1rem 1.2rem 1.2rem; }
+.card-date { color:#c41e3a; font-size:0.8rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:0.4rem; }
+.card-title { font-size:1.05rem; line-height:1.4; }
+.empty { text-align:center; padding:4rem 1rem; color:#666; }
+.footer { text-align:center; padding:2rem; color:#444; font-size:0.8rem; margin-top:2rem; }
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<div class="header" id="top">
-  <a class="logo" href="/">Council<span>Watch</span></a>
-  <div class="tagline">Watching the meetings so you don't have to, College Park, GA</div>
-  <nav class="nav sans" aria-label="Site"><a href="/" aria-current="page">Meetings</a><a href="/topics/">Topics</a><a href="/countdown/">The Countdown</a></nav>
+<div class="header">
+  <div class="logo">Council<span>Watch</span></div>
+  <div class="tagline">Watching the meetings so you don't have to — College Park, GA</div>
 </div>
-<main id="main">
-<div class="wrap">
-<div class="featured">
-  <a class="feat" href="/countdown/"><h3>The Countdown</h3><div class="muted">College Park Election Day, 2027</div></a>
+<div class="grid">
+
+        <a href="/meetings/2026-11-16/uDT3YIuAR84/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/uDT3YIuAR84/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-11-16</div>
+            <div class="card-title">City of College Park Work Session and City Council Meeting - November 16, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-11-02/Wh4TPbWA2Yw/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/Wh4TPbWA2Yw/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-11-02</div>
+            <div class="card-title">City Council Workshop and Meeting- November 2, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-11-02/eOwhSNDTfIw/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/eOwhSNDTfIw/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-11-02</div>
+            <div class="card-title">City Council Workshop and Meeting- November 2, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-10-19/7LK4C2XI_MM/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/7LK4C2XI_MM/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-10-19</div>
+            <div class="card-title">City Council Workshop and Meeting- October 19, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-10-19/Mu5hLXW-fMg/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/Mu5hLXW-fMg/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-10-19</div>
+            <div class="card-title">City Council Workshop and Meeting- October 19, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-10-05/x0h484YC4F0/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/x0h484YC4F0/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-10-05</div>
+            <div class="card-title">City Council Workshop and Meeting- October 5, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-09-21/rgbMWy19pxw/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/rgbMWy19pxw/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-09-21</div>
+            <div class="card-title">City of College Park - City Council Workshop and Meeting- September 21, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-09-08/xhg4EDvWAAk/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/xhg4EDvWAAk/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-09-08</div>
+            <div class="card-title">City of College Park - Mayor and Council Meeting: Tuesday, Sept. 8, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-08-17/-kspZD36sSY/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/-kspZD36sSY/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-08-17</div>
+            <div class="card-title">City of College Park - City Council Meeting - August 17,2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-08-17/8Snv4efRZNo/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/8Snv4efRZNo/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-08-17</div>
+            <div class="card-title">City of College Park - City Council Meeting - August 17,2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-08-17/W_1Lb2Ld7dg/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/W_1Lb2Ld7dg/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-08-17</div>
+            <div class="card-title">City of College Park - City Council Meeting - August 17,2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-08-17/tHA-dvHitq8/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/tHA-dvHitq8/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-08-17</div>
+            <div class="card-title">City of College Park - City Council Meeting - August 17,2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-08-03/hey48FCTZoc/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/hey48FCTZoc/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-08-03</div>
+            <div class="card-title">City of College Park - City Council Meeting - August 3,2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-06-30/VJq5ppkIlwc/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/VJq5ppkIlwc/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-06-30</div>
+            <div class="card-title">City of College Park - City Council Meeting - May 18, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-06-28/HzXDsMVjVMg/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/HzXDsMVjVMg/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-06-28</div>
+            <div class="card-title">City of College Park - Special Called City Council Meeting - June 28, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-06-15/nopOb1KBHNM/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/nopOb1KBHNM/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-06-15</div>
+            <div class="card-title">City of College Park - City Council Meeting - June 15, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-06-15/ygE0-yFNfJg/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/ygE0-yFNfJg/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-06-15</div>
+            <div class="card-title">City of College Park - City Council Meeting - June 15, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-06-01/2pZdlKl150k/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/2pZdlKl150k/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-06-01</div>
+            <div class="card-title">City of College Park - City Council Meeting - June 1, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-06-01/O5Ezl3VBclM/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/O5Ezl3VBclM/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-06-01</div>
+            <div class="card-title">City of College Park - City Council Meeting - June 1, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-05-18/lRKyXxgiris/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/lRKyXxgiris/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-05-18</div>
+            <div class="card-title">City of College Park - City Council Meeting - May 18, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-05-06/EdcBO__lurk/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/EdcBO__lurk/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-05-06</div>
+            <div class="card-title">City of College Park - City Council Budget Meeting - May 6, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-05-04/Qs08ku5GehQ/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/Qs08ku5GehQ/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-05-04</div>
+            <div class="card-title">City of College Park - City Council Work Shop Meeting - May 4, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-05-04/oVrzbD0tdMw/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/oVrzbD0tdMw/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-05-04</div>
+            <div class="card-title">City of College Park - City Council Meeting - May 4, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-04-20/h-4a4LZYeSs/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/h-4a4LZYeSs/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-04-20</div>
+            <div class="card-title">City of College Park - City Council Meeting - April 20, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-04-20/r3M2JgmUn3k/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/r3M2JgmUn3k/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-04-20</div>
+            <div class="card-title">City of College Park - City Council Meeting - April 20, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-04-06/CY6v90ytJ3k/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/CY6v90ytJ3k/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-04-06</div>
+            <div class="card-title">City of College Park - Work Shop Meeting - April 6, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-04-06/IRy7YRveARo/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/IRy7YRveARo/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-04-06</div>
+            <div class="card-title">City of College Park - City Council Meeting - April 6, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-03-25/OLHwDrLJ7J0/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/OLHwDrLJ7J0/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-03-25</div>
+            <div class="card-title">City of College Park - Work Shop Meeting - 3/23/26</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-03-24/OLHwDrLJ7J0/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/OLHwDrLJ7J0/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-03-24</div>
+            <div class="card-title">City of College Park - Work Shop Meeting - 3/23/26</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-03-23/AWJmXB6IoR8/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/AWJmXB6IoR8/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-03-23</div>
+            <div class="card-title">City of College Park - City Council Meeting - 3/23/26</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-03-18/AWJmXB6IoR8/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/AWJmXB6IoR8/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-03-18</div>
+            <div class="card-title">City of College Park - City Council Meeting - 3/23/26</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-03-17/AWJmXB6IoR8/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/AWJmXB6IoR8/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-03-17</div>
+            <div class="card-title">City of College Park - City Council Meeting - 3/23/26</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-03-16/AWJmXB6IoR8/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/AWJmXB6IoR8/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-03-16</div>
+            <div class="card-title">City of College Park - City Council Meeting - 3/23/26</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-03-11/4m5uq4CavoI/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/4m5uq4CavoI/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-03-11</div>
+            <div class="card-title">City of College Park - BIDA  Meeting - March 11, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-03-02/tE9MS-j04Cc/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/tE9MS-j04Cc/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-03-02</div>
+            <div class="card-title">City of College Park - Work Shop Meeting - 3/2/26</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-03-02/wupGM588Gnk/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/wupGM588Gnk/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-03-02</div>
+            <div class="card-title">City of College Park - City Council Meeting - 3/2/26</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-02-16/Nhb0Xq9Ia6Q/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/Nhb0Xq9Ia6Q/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-02-16</div>
+            <div class="card-title">City of College Park - City Council Meeting - 2/16/26</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-02-16/arEYQDFrezM/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/arEYQDFrezM/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-02-16</div>
+            <div class="card-title">City of College Park - Work Shop Meeting - 2/16/26</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-02-05/9MenRbG9x6s/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/9MenRbG9x6s/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-02-05</div>
+            <div class="card-title">City of College Park - City Council Meeting - 2/2/26</div>
+          </div>
+        </a>
+        <a href="/meetings/2026-01-20/CP3UuE5c2qY/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/CP3UuE5c2qY/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2026-01-20</div>
+            <div class="card-title">City of College Park - City Council Meeting - January 20, 2026</div>
+          </div>
+        </a>
+        <a href="/meetings/2025-10-06/iLhI-r7uznc/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/iLhI-r7uznc/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2025-10-06</div>
+            <div class="card-title">City of College Park - City Council Meeting - October 6, 2025</div>
+          </div>
+        </a>
+        <a href="/meetings/2025-08-04/5aodkD3W0ZY/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/5aodkD3W0ZY/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2025-08-04</div>
+            <div class="card-title">City of College Park - City Council Workshop and Meeting - August 5, 2025</div>
+          </div>
+        </a>
+        <a href="/meetings/2025-01-XX/5GTwGmYdxxU/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/5GTwGmYdxxU/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2025-01-XX</div>
+            <div class="card-title">City of College Park - BIDA Meeting - July 9, 2025</div>
+          </div>
+        </a>
+        <a href="/meetings/2024-11-18/szlehD0eLgg/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/szlehD0eLgg/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2024-11-18</div>
+            <div class="card-title">City of College Park - City Council Meeting - November 17, 2025</div>
+          </div>
+        </a>
+        <a href="/meetings/2024-10-16/gUQfI0dFRno/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/gUQfI0dFRno/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2024-10-16</div>
+            <div class="card-title">City of College Park - City Council Work Shop  Meeting - October 6, 2025</div>
+          </div>
+        </a>
+        <a href="/meetings/2024-09-03/qUCcR3xTWRg/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/qUCcR3xTWRg/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2024-09-03</div>
+            <div class="card-title">City of College Park - City Council Meeting - September 3, 2024</div>
+          </div>
+        </a>
+        <a href="/meetings/2024-06-11/hQGRTR/" class="card">
+          <div class="thumb" style="background-image:url('https://img.youtube.com/vi/hQGRTR/hqdefault.jpg')"></div>
+          <div class="card-body">
+            <div class="card-date">2024-06-11</div>
+            <div class="card-title">Council Meeting — 2024-06-11</div>
+          </div>
+        </a>
 </div>
-<div class="tools-edge" aria-hidden="true"></div>
-<div class="tools sans" role="search">
-  <input id="q" type="search" placeholder="Search every topic: Six West, Denmark..." aria-label="Search every topic" enterkeyhint="search" autocomplete="off">
-  <button type="button" class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fpanel">Filters</button>
-  <div class="fpanel" id="fpanel">
-  <select id="fy" aria-label="Year"><option value="">All years</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option></select>
-  <select id="ft" aria-label="Meeting type"><option value="">All meetings</option><option value="regular">Regular Session</option><option value="workshop">Workshop</option><option value="combined">Workshop and Regular Session</option><option value="special">Special Called Meeting</option><option value="retreat">Council Retreat</option><option value="budget">Budget Workshop</option><option value="bida">BIDA</option></select>
-  <select id="fg" aria-label="Topic"><option value="">All topics</option><option value="Airport and Aerotropolis">Airport and Aerotropolis</option><option value="BIDA">BIDA</option><option value="Budget and audit">Budget and audit</option><option value="Chelsea Gardens">Chelsea Gardens</option><option value="City attorney and legal fees">City attorney and legal fees</option><option value="City manager">City manager</option><option value="Contracts and procurement">Contracts and procurement</option><option value="DMO / Destination College Park">DMO / Destination College Park</option><option value="Economic development and business">Economic development and business</option><option value="Elections">Elections</option><option value="Ethics and censure">Ethics and censure</option><option value="Executive session">Executive session</option><option value="Fire and EMS">Fire and EMS</option><option value="GICC / convention center">GICC / convention center</option><option value="Grants">Grants</option><option value="Historic preservation">Historic preservation</option><option value="Housing and development">Housing and development</option><option value="Lawsuits">Lawsuits</option><option value="Mayor and council powers">Mayor and council powers</option><option value="Meeting procedure">Meeting procedure</option><option value="Online harassment and social media">Online harassment and social media</option><option value="Open records and transparency">Open records and transparency</option><option value="Ordinances and charter">Ordinances and charter</option><option value="Parks, recreation and events">Parks, recreation and events</option><option value="Personnel and pay">Personnel and pay</option><option value="Police and public safety">Police and public safety</option><option value="Power and utilities">Power and utilities</option><option value="Proclamations and recognitions">Proclamations and recognitions</option><option value="Public comment rules">Public comment rules</option><option value="Public works, water and sewer">Public works, water and sewer</option><option value="Seniors">Seniors</option><option value="Six West">Six West</option><option value="Taxes and fees">Taxes and fees</option><option value="Transportation and MARTA">Transportation and MARTA</option><option value="Youth and schools">Youth and schools</option><option value="Zoning and land use">Zoning and land use</option></select>
-  <select id="fs" aria-label="Coverage"><option value="">Any coverage</option><option value="s-log">Full log</option><option value="s-page">Findings page</option><option value="s-video">Video only</option><option value="s-none">Not covered yet</option></select>
-  <button type="button" class="fclear hidden" id="fclear">Clear filters</button>
-  </div>
-  <div class="counts" id="counts" aria-live="polite" data-all="55 meetings, 13 with a full log, 7 not covered yet">55 meetings, 13 with a full log, 7 not covered yet</div>
-</div>
-<div id="results" class="hidden" aria-live="polite"></div>
-<div id="timeline"><section class="month"><h2>November 2026</h2><div class="cards"><article class="mtg card" data-type="workshop" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/uDT3YIuAR84-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Nov 16</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type workshop">Workshop</span></div><h3><a href="/meetings/2026-11-16/uDT3YIuAR84/">New Tourism Contractor Has Booked Zero Events</a></h3><p class="dek">After weeks managing College Park&#x27;s tourism fund, DMVTA admits it hasn&#x27;t booked a single event.</p><div class="inside"><b>Also inside</b><span>$860K Received, No Accounting of How It Was Spent</span><span>Mystery &#x27;Microsoft Glitch&#x27; Nets Vendor Extra $208K</span></div><div class="foot"><a class="more" href="/meetings/2026-11-16/uDT3YIuAR84/">Read the report &middot; 13 findings</a></div></div></article><article class="mtg card" data-type="regular" data-year="2026" data-status="s-video" data-tags=""><div class="pic"><img src="/assets/thumbs/VkcVcbHzdfs-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="play">&#9654; Video</span><span class="when">Mon, Nov 16</span><span class="chip s-video cov">Video only</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="https://www.youtube.com/watch?v=VkcVcbHzdfs" target="_blank" rel="noopener">Regular Session, November 16</a></h3><div class="none">Video only. Not logged yet.</div></div></article><article class="mtg card" data-type="workshop" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/Wh4TPbWA2Yw-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Nov 2</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type workshop">Workshop</span></div><h3><a href="/meetings/2026-11-02/Wh4TPbWA2Yw/">City Already Drained $4.7M in Reserves to Balance Budget</a></h3><p class="dek">The current fiscal year budget only balances because College Park pulled $4.7 million out of its reserves.</p><div class="inside"><b>Also inside</b><span>Staff Admit City Already Blew Through Last Year&#x27;s Budget</span><span>GICC and Arena Subsidies Vanish, Replaced by Undisclosed Reserve Raids</span></div><div class="foot"><a class="more" href="/meetings/2026-11-02/Wh4TPbWA2Yw/">Read the report &middot; 10 findings</a></div></div></article><article class="mtg card" data-type="regular" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/eOwhSNDTfIw-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Nov 2</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="/meetings/2026-11-02/eOwhSNDTfIw/">State Board Confirms City Stole $650K in Hotel Tax Revenue</a></h3><p class="dek">A resident reported that a state oversight board confirmed College Park improperly swapped tourism contractors and collected $650,000 in hotel tax it wasn&#x27;t legally entitled to.</p><div class="inside"><b>Also inside</b><span>Surprise Motion to Charge BIDA Board Member With Misconduct</span><span>Fraud Already Cost City $600,000 — Not BIDA, the City</span></div><div class="foot"><a class="more" href="/meetings/2026-11-02/eOwhSNDTfIw/">Read the report &middot; 19 findings</a></div></div></article></div></section><section class="month"><h2>October 2026</h2><div class="cards"><article class="mtg card" data-type="workshop" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/Mu5hLXW-fMg-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Oct 19</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type workshop">Workshop</span></div><h3><a href="/meetings/2026-10-19/Mu5hLXW-fMg/">Councilman Admits Votes Are Decided Before Meetings</a></h3><p class="dek">A sitting councilman told the city, on the record, that debate is theater and outcomes are pre-decided.</p><div class="inside"><b>Also inside</b><span>$75K Wellness Contract Pitched With Zero Paperwork</span><span>Vendor Never Spoke to Actual Police Chief</span></div><div class="foot"><a class="more" href="/meetings/2026-10-19/Mu5hLXW-fMg/">Read the report &middot; 13 findings</a></div></div></article><article class="mtg card" data-type="regular" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/7LK4C2XI_MM-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Oct 19</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="/meetings/2026-10-19/7LK4C2XI_MM/">Resident Accuses Councilwoman of Weaponizing Police Order</a></h3><p class="dek">A resident stood at the podium and accused Councilwoman McKenzie of using a police-filed protective order to silence her for a year.</p><div class="inside"><b>Also inside</b><span>Disabled Resident Found Dead Amid Housing Failures</span><span>Council Sold the Ball Field, Still Calls It Progress</span></div><div class="foot"><a class="more" href="/meetings/2026-10-19/7LK4C2XI_MM/">Read the report &middot; 18 findings</a></div></div></article><article class="mtg card" data-type="regular" data-year="2026" data-status="s-log" data-tags="Contracts and procurement|City attorney and legal fees|Lawsuits|Housing and development|Zoning and land use|Ordinances and charter|BIDA|Chelsea Gardens|Six West|GICC / convention center|DMO / Destination College Park|Parks, recreation and events|Public works, water and sewer|Power and utilities|Fire and EMS|Police and public safety|Budget and audit|Taxes and fees|City manager|Mayor and council powers|Meeting procedure|Public comment rules|Open records and transparency|Elections|Seniors|Youth and schools|Airport and Aerotropolis|Economic development and business|Personnel and pay|Proclamations and recognitions|Executive session"><div class="pic"><img src="/assets/thumbs/x0h484YC4F0-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Oct 5</span><span class="chip s-log cov">Full log</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="/meetings/2026-10-05/x0h484YC4F0/">&#x27;$620,000 Is Missing&#x27; — Gay Says No One&#x27;s Chasing It</a></h3><p class="dek">Gay dropped a bombshell about missing golf course money mid-report — then corrected the figure twice without anyone following up.</p><div class="inside"><b>Also inside</b><span>City Attorney Never Checked Legality of $1.3M Deal</span><span>Gay&#x27;s Anti-Corruption Resolution Killed Twice, No Second</span></div><div class="foot"><a class="more" href="/meetings/2026-10-05/x0h484YC4F0/">Read the report &middot; 19 findings</a><a class="more alt" href="/m/2026-10-05-regular/">Every topic</a></div></div></article></div></section><section class="month"><h2>September 2026</h2><div class="cards"><article class="mtg card" data-type="combined" data-year="2026" data-status="s-log" data-tags="Contracts and procurement|GICC / convention center|Open records and transparency|DMO / Destination College Park|City attorney and legal fees|Meeting procedure|Mayor and council powers|Grants|Youth and schools|Fire and EMS|Police and public safety|Power and utilities|Public works, water and sewer|Zoning and land use|Economic development and business|Parks, recreation and events|City manager|Airport and Aerotropolis|Elections"><div class="pic"><img src="/assets/thumbs/rgbMWy19pxw-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Sep 21</span><span class="chip s-log cov">Full log</span></div><div class="bd"><div class="top"><span class="chip type combined">Workshop and Regular Session</span></div><h3><a href="/meetings/2026-09-21/rgbMWy19pxw/">City Paid $270K Extra for Highest Bidder</a></h3><p class="dek">The council&#x27;s own packet falsely said Max Air was the lowest bidder. The mayor revealed they were actually the most expensive — by $270,183.</p><div class="inside"><b>Also inside</b><span>Fraudulent Memo Backdated Before Bidding Opened</span><span>$867K Contract Buried in Consent Agenda, No Discussion</span></div><div class="foot"><a class="more" href="/meetings/2026-09-21/rgbMWy19pxw/">Read the report &middot; 18 findings</a><a class="more alt" href="/m/2026-09-21-combined/">Every topic</a></div></div></article><article class="mtg card" data-type="workshop" data-year="2026" data-status="s-none" data-tags=""><div class="pic"><div class="ph workshop"><b>8</b><span>Sep &middot; Video coming</span></div><span class="when">Tue, Sep 8</span><span class="chip s-none cov">Not covered yet</span></div><div class="bd"><div class="top"><span class="chip type workshop">Workshop</span></div><h3><a href="https://www.collegeparkga.gov/AgendaCenter" target="_blank" rel="noopener">Workshop, September 8</a></h3><div class="none">Agenda posted by the city. Not covered yet.</div></div></article><article class="mtg card" data-type="regular" data-year="2026" data-status="s-log" data-tags="Police and public safety|DMO / Destination College Park|GICC / convention center|Housing and development|Zoning and land use|Contracts and procurement|Budget and audit|Public works, water and sewer|Power and utilities|Fire and EMS|Parks, recreation and events|Transportation and MARTA|Airport and Aerotropolis|Grants|Taxes and fees|Economic development and business|Youth and schools|Seniors|Personnel and pay|City manager|Mayor and council powers|Meeting procedure|Public comment rules|Open records and transparency|Ordinances and charter|Executive session|Proclamations and recognitions|Online harassment and social media"><div class="pic"><img src="/assets/thumbs/xhg4EDvWAAk-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Tue, Sep 8</span><span class="chip s-log cov">Full log</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="/meetings/2026-09-08/xhg4EDvWAAk/">McKenzie Names 9 Residents as Security Threats for Criticizing Her</a></h3><p class="dek">McKenzie spent 30 minutes justifying a security policy that officially lists nine College Park residents — including a lawyer — as threats because they &#x27;publicly criticized her leadership.&#x27;</p><div class="inside"><b>Also inside</b><span>$2.1M Botanical Garden Buried in Consent Agenda</span><span>$175K Festival Funding Also Buried in Consent Agenda</span></div><div class="foot"><a class="more" href="/meetings/2026-09-08/xhg4EDvWAAk/">Read the report &middot; 26 findings</a><a class="more alt" href="/m/2026-09-08-regular/">Every topic</a></div></div></article></div></section><section class="month"><h2>August 2026</h2><div class="cards"><article class="mtg card" data-type="workshop" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/W_1Lb2Ld7dg-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Aug 17</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type workshop">Workshop</span></div><h3><a href="/meetings/2026-08-17/W_1Lb2Ld7dg/">Councilman Disputes Fabricated Housing Demolition Data</a></h3><p class="dek">A state-mandated planning document claimed 537 homes were demolished in College Park — a councilman says that flatly never happened.</p><div class="inside"><b>Also inside</b><span>Years-Old Zip Code Data Problem Still Unfixed</span><span>Only 10% of Survey Feedback Came From Businesses</span></div><div class="foot"><a class="more" href="/meetings/2026-08-17/W_1Lb2Ld7dg/">Read the report &middot; 13 findings</a></div></div></article><article class="mtg card" data-type="regular" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/8Snv4efRZNo-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Aug 17</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="/meetings/2026-08-17/8Snv4efRZNo/">Council Dodges Public Hearing, Flees Into Secret Session Again</a></h3><p class="dek">Instead of holding a legally required hearing in public, council voted unanimously to talk about it behind closed doors.</p><div class="inside"><b>Also inside</b><span>City Attorney Admits Public Hearings Aren&#x27;t Even Required By Law</span><span>McKenzie: Council About To Violate Its Own Rules — Again</span></div><div class="foot"><a class="more" href="/meetings/2026-08-17/8Snv4efRZNo/">Read the report &middot; 14 findings</a></div></div></article><article class="mtg card" data-type="special" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/-kspZD36sSY-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Aug 17</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type special">Special Called Meeting</span></div><h3><a href="/meetings/2026-08-17/-kspZD36sSY/">&#x27;This Corruption Is So Stifling I Can Barely Breathe&#x27;</a></h3><p class="dek">A resident dared the entire council to resign — and connected failing schools, uncollected trash, and crime to city mismanagement.</p><div class="inside"><b>Also inside</b><span>Court Forced City to Undo Secret Housing Denial</span><span>City Attorney Admits Neighbors Never Got Legal Notice</span></div><div class="foot"><a class="more" href="/meetings/2026-08-17/-kspZD36sSY/">Read the report &middot; 21 findings</a></div></div></article><article class="mtg card" data-type="workshop" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/hey48FCTZoc-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Aug 3</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type workshop">Workshop</span></div><h3><a href="/meetings/2026-08-03/hey48FCTZoc/">City Attorney Threatens Council Member Over His Questions</a></h3><p class="dek">Denmark warned Carn his procurement concerns could expose the city to a lawsuit — for asking questions, not for the contract itself.</p><div class="inside"><b>Also inside</b><span>Tourism Firm Formed Weeks Before Winning $10M Contract</span><span>Vendor Met With Winning Firm as RFP Questions Closed</span></div><div class="foot"><a class="more" href="/meetings/2026-08-03/hey48FCTZoc/">Read the report &middot; 16 findings</a></div></div></article><article class="mtg card" data-type="regular" data-year="2026" data-status="s-video" data-tags=""><div class="pic"><img src="/assets/thumbs/eXLGn_zNn78-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="play">&#9654; Video</span><span class="when">Mon, Aug 3</span><span class="chip s-video cov">Video only</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="https://www.youtube.com/watch?v=eXLGn_zNn78" target="_blank" rel="noopener">Regular Session, August 3</a></h3><div class="none">Video only. Not logged yet.</div></div></article></div></section><section class="month"><h2>June 2026</h2><div class="cards"><article class="mtg card" data-type="workshop" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/VJq5ppkIlwc-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Tue, Jun 30</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type workshop">Workshop</span></div><h3><a href="/meetings/2026-06-30/VJq5ppkIlwc/">15 People Drive $7M Insurance Crisis</a></h3><p class="dek">Just 15 people out of 531 insured generated $7 million in claims, forcing devastating premium increases.</p><div class="inside"><b>Also inside</b><span>Spouses Pay 5X More Than Employees</span><span>$10M Private Aviation Complex Unveiled</span></div><div class="foot"><a class="more" href="/meetings/2026-06-30/VJq5ppkIlwc/">Read the report &middot; 17 findings</a></div></div></article><article class="mtg card" data-type="special" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/HzXDsMVjVMg-pick.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Sun, Jun 28</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type special">Special Called Meeting</span></div><h3><a href="/meetings/2026-06-28/HzXDsMVjVMg/">Ward 1 Appointee Quits Over Fear of Public &#x27;Scrutiny&#x27;</a></h3><p class="dek">A resident nominated for a city board backed out — and brought his family with him — because he was afraid of being targeted.</p><div class="inside"><b>Also inside</b><span>City Attorney Confirms: No Public Comment Allowed Tonight</span><span>Mayor Absent as Council Picks New Tourism Contractor</span></div><div class="foot"><a class="more" href="/meetings/2026-06-28/HzXDsMVjVMg/">Read the report &middot; 12 findings</a></div></div></article><article class="mtg card" data-type="workshop" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/nopOb1KBHNM-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Jun 15</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type workshop">Workshop</span></div><h3><a href="/meetings/2026-06-15/nopOb1KBHNM/">$90K-a-Year No-Bid Consultant Pitched Directly to Council</a></h3><p class="dek">A real estate broker pitched herself a $90,000-a-year city contract with no RFP, no competing bids, and no cost-benefit analysis.</p><div class="inside"><b>Also inside</b><span>Sponsor McKenzie Asks Zero Questions on Her Own $90K Pitch</span><span>Consultant&#x27;s Answer on BIDA Overlap Collapses Into Apologies</span></div><div class="foot"><a class="more" href="/meetings/2026-06-15/nopOb1KBHNM/">Read the report &middot; 9 findings</a></div></div></article><article class="mtg card" data-type="regular" data-year="2026" data-status="s-log" data-tags="DMO / Destination College Park|GICC / convention center|Contracts and procurement|Budget and audit|Mayor and council powers|Meeting procedure|Ethics and censure|Housing and development|Ordinances and charter|Personnel and pay|Police and public safety|Fire and EMS|Public works, water and sewer|Power and utilities|Parks, recreation and events|Grants|Transportation and MARTA|Economic development and business|BIDA|Lawsuits|City manager|Taxes and fees|Elections|Seniors|Youth and schools|Proclamations and recognitions|Executive session"><div class="pic"><img src="/assets/thumbs/ygE0-yFNfJg-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Jun 15</span><span class="chip s-log cov">Full log</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="/meetings/2026-06-15/ygE0-yFNfJg/">$2M to Gay&#x27;s Garden Via His Own Ordinance</a></h3><p class="dek">Resident exposes that a resolution co-authored by Gay pre-allocates $2M in tourism funds to an entity bearing his name.</p><div class="inside"><b>Also inside</b><span>DMO Ordinances Pass Over Massive Public Opposition</span><span>$100K Gay Botanical Garden Invoice Quietly Removed</span></div><div class="foot"><a class="more" href="/meetings/2026-06-15/ygE0-yFNfJg/">Read the report &middot; 23 findings</a><a class="more alt" href="/m/2026-06-15-regular/">Every topic</a></div></div></article><article class="mtg card" data-type="special" data-year="2026" data-status="s-none" data-tags=""><div class="pic"><div class="ph special"><b>15</b><span>Jun &middot; Video coming</span></div><span class="when">Mon, Jun 15</span><span class="chip s-none cov">Not covered yet</span></div><div class="bd"><div class="top"><span class="chip type special">Special Called Meeting</span></div><h3><a href="https://www.collegeparkga.gov/AgendaCenter" target="_blank" rel="noopener">Special Called Meeting, June 15</a></h3><div class="none">Agenda posted by the city. Not covered yet.</div></div></article><article class="mtg card" data-type="workshop" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/O5Ezl3VBclM-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Jun 1</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type workshop">Workshop</span></div><h3><a href="/meetings/2026-06-01/O5Ezl3VBclM/">23% Insurance Hike Could Erase Promised Raises</a></h3><p class="dek">Just as employees learn they&#x27;re getting a 4% raise, HR confirms insurance costs are jumping 23% — eating much of it alive.</p><div class="inside"><b>Also inside</b><span>City Admits It Underpays Workers Below Market Rate</span><span>Council Wants 65th Percentile, Can Only Afford Cheapest Plan</span></div><div class="foot"><a class="more" href="/meetings/2026-06-01/O5Ezl3VBclM/">Read the report &middot; 16 findings</a></div></div></article><article class="mtg card" data-type="regular" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/2pZdlKl150k-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Jun 1</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="/meetings/2026-06-01/2pZdlKl150k/">Councilwoman Admits City Too Toxic to Find Volunteers</a></h3><p class="dek">McKenzie refuses to fill her own BIDA seat, saying residents are too scared of &#x27;political retaliation&#x27; to serve.</p><div class="inside"><b>Also inside</b><span>$227 Million Budget Passed, Zero Residents Allowed to React</span><span>Finance Director Can&#x27;t Explain $17.3 Million BIDA Debt</span></div><div class="foot"><a class="more" href="/meetings/2026-06-01/2pZdlKl150k/">Read the report &middot; 18 findings</a></div></div></article></div></section><section class="month"><h2>May 2026</h2><div class="cards"><article class="mtg card" data-type="budget" data-year="2026" data-status="s-none" data-tags=""><div class="pic"><div class="ph budget"><b>21</b><span>May &middot; Video coming</span></div><span class="when">Thu, May 21</span><span class="chip s-none cov">Not covered yet</span></div><div class="bd"><div class="top"><span class="chip type budget">Budget Workshop</span></div><h3><a href="https://www.collegeparkga.gov/AgendaCenter" target="_blank" rel="noopener">Budget Workshop, May 21</a></h3><div class="none">Agenda posted by the city. Not covered yet.</div></div></article><article class="mtg card" data-type="workshop" data-year="2026" data-status="s-none" data-tags=""><div class="pic"><div class="ph workshop"><b>18</b><span>May &middot; Video coming</span></div><span class="when">Mon, May 18</span><span class="chip s-none cov">Not covered yet</span></div><div class="bd"><div class="top"><span class="chip type workshop">Workshop</span></div><h3><a href="https://www.collegeparkga.gov/AgendaCenter" target="_blank" rel="noopener">Workshop, May 18</a></h3><div class="none">Agenda posted by the city. Not covered yet.</div></div></article><article class="mtg card" data-type="regular" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/lRKyXxgiris-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, May 18</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="/meetings/2026-05-18/lRKyXxgiris/">City&#x27;s Own Attorney Calls New Law &#x27;Unprecedented&#x27;</a></h3><p class="dek">Minutes after the vote, the city attorney went on record saying he&#x27;d &#x27;never seen&#x27; anything like the legislation the council just passed.</p><div class="inside"><b>Also inside</b><span>Council Votes 3-1 to Strip Mayor&#x27;s Signing Discretion</span><span>McKenzie Admits She Signed 24 Documents Mayor Refused</span></div><div class="foot"><a class="more" href="/meetings/2026-05-18/lRKyXxgiris/">Read the report &middot; 22 findings</a></div></div></article><article class="mtg card" data-type="budget" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/EdcBO__lurk-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Wed, May 6</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type budget">Budget Workshop</span></div><h3><a href="/meetings/2026-05-06/EdcBO__lurk/">Finance Director Admits $8 Million Overpayment, Six Years</a></h3><p class="dek">The city paid its own general fund $8 million too much in hotel taxes for six straight years — and nobody caught it until now.</p><div class="inside"><b>Also inside</b><span>$800K Playground Deal Quietly Scrapped After Bid Questions</span><span>Council Shuts Down $200M Airport Bond Debt Question</span></div><div class="foot"><a class="more" href="/meetings/2026-05-06/EdcBO__lurk/">Read the report &middot; 17 findings</a></div></div></article><article class="mtg card" data-type="workshop" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/Qs08ku5GehQ-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, May 4</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type workshop">Workshop</span></div><h3><a href="/meetings/2026-05-04/Qs08ku5GehQ/">Carn Dismisses Reform Concerns as &#x27;Doggy Discrimination&#x27;</a></h3><p class="dek">Carn mocked critics of the city&#x27;s breed-ban approach and cited an unsourced &#x27;78% rental&#x27; statistic to justify keeping it.</p><div class="inside"><b>Also inside</b><span>Council Kills Dog Reform, Admits 15 Years of Non-Enforcement</span><span>City Attorney &#x27;Has No Idea&#x27; About Law He&#x27;s Drafting</span></div><div class="foot"><a class="more" href="/meetings/2026-05-04/Qs08ku5GehQ/">Read the report &middot; 10 findings</a></div></div></article><article class="mtg card" data-type="regular" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/oVrzbD0tdMw-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, May 4</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="/meetings/2026-05-04/oVrzbD0tdMw/">Resident Calls Mayor &#x27;Deceitful&#x27; And &#x27;Manipulous&#x27; On The Record</a></h3><p class="dek">A longtime resident stood at the podium and called the mayor deceitful, power-hungry, and a serial backstabber — unchallenged, on camera.</p><div class="inside"><b>Also inside</b><span>Staff Tried To Quietly Pull $800K Item</span><span>Attorney Admits He Never Reviewed $800K Deal</span></div><div class="foot"><a class="more" href="/meetings/2026-05-04/oVrzbD0tdMw/">Read the report &middot; 18 findings</a></div></div></article></div></section><section class="month"><h2>April 2026</h2><div class="cards"><article class="mtg card" data-type="workshop" data-year="2026" data-status="s-log" data-tags="DMO / Destination College Park|Airport and Aerotropolis|Economic development and business|Contracts and procurement|Mayor and council powers|Meeting procedure|Open records and transparency|City manager|City attorney and legal fees|Personnel and pay|Budget and audit|Parks, recreation and events|Youth and schools|Seniors|GICC / convention center"><div class="pic"><img src="/assets/thumbs/r3M2JgmUn3k-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Apr 20</span><span class="chip s-log cov">Full log</span></div><div class="bd"><div class="top"><span class="chip type workshop">Workshop</span></div><h3><a href="/meetings/2026-04-20/r3M2JgmUn3k/">McKenzie Explodes at Mayor Over &#x27;Black Woman&#x27; Vendor Treatment</a></h3><p class="dek">Councilwoman accuses mayor of &#x27;continuously disrespecting&#x27; black women contractors and vendors</p><div class="inside"><b>Also inside</b><span>City Commits to Unbudgeted $4,500 Communication Boards</span><span>$95,000 &#x27;Love and Reverence&#x27; Program Request</span></div><div class="foot"><a class="more" href="/meetings/2026-04-20/r3M2JgmUn3k/">Read the report &middot; 18 findings</a><a class="more alt" href="/m/2026-04-20-workshop/">Every topic</a></div></div></article><article class="mtg card" data-type="regular" data-year="2026" data-status="s-log" data-tags="Housing and development|Zoning and land use|Ordinances and charter|City manager|Contracts and procurement|Open records and transparency|City attorney and legal fees|Meeting procedure|Mayor and council powers|Budget and audit|Police and public safety|Power and utilities|Personnel and pay|Parks, recreation and events|Public works, water and sewer|Transportation and MARTA|DMO / Destination College Park|GICC / convention center|Airport and Aerotropolis|Seniors|Youth and schools|Proclamations and recognitions|Executive session"><div class="pic"><img src="/assets/thumbs/h-4a4LZYeSs-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Apr 20</span><span class="chip s-log cov">Full log</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="/meetings/2026-04-20/h-4a4LZYeSs/">39-Year Resident Begs for Safety From Airbnbs</a></h3><p class="dek">Long-time resident pleads with council as illegal short-term rentals bring strangers who &#x27;jump out&#x27; at neighbors</p><div class="inside"><b>Also inside</b><span>Nobody Knows How Airbnb Item Got on Agenda</span><span>Council Unanimously Shuts Down All Illegal Rentals</span></div><div class="foot"><a class="more" href="/meetings/2026-04-20/h-4a4LZYeSs/">Read the report &middot; 18 findings</a><a class="more alt" href="/m/2026-04-20-regular/">Every topic</a></div></div></article><article class="mtg card" data-type="workshop" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/CY6v90ytJ3k-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Apr 6</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type workshop">Workshop</span></div><h3><a href="/meetings/2026-04-06/CY6v90ytJ3k/">Councilwoman Says Credentials Don&#x27;t Matter, Just Vote</a></h3><p class="dek">A council member openly says it doesn&#x27;t matter whether the traffic data is credible — just approve it.</p><div class="inside"><b>Also inside</b><span>$32,000 in Business Grants About to Vanish</span><span>Beautification Grant Blows Past Budget by 30%</span></div><div class="foot"><a class="more" href="/meetings/2026-04-06/CY6v90ytJ3k/">Read the report &middot; 13 findings</a></div></div></article><article class="mtg card" data-type="regular" data-year="2026" data-status="s-log" data-tags="City manager|Ordinances and charter|Contracts and procurement|Public works, water and sewer|Housing and development|Zoning and land use|Transportation and MARTA|GICC / convention center|Fire and EMS|Police and public safety|Parks, recreation and events|Youth and schools|Seniors|Personnel and pay|Budget and audit|Taxes and fees|Grants|Economic development and business|Open records and transparency|Public comment rules|Meeting procedure|Proclamations and recognitions|Executive session"><div class="pic"><img src="/assets/thumbs/IRy7YRveARo-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Apr 6</span><span class="chip s-log cov">Full log</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="/meetings/2026-04-06/IRy7YRveARo/">Angel Reese Joins College Park Sports Empire</a></h3><p class="dek">WNBA superstar &#x27;Bayou Barbie&#x27; Angel Reese signs with College Park&#x27;s Gateway Arena team</p><div class="inside"><b>Also inside</b><span>$773K In Contracts Approved Without Debate</span><span>City Attorney Blocks $200K Landscaping Piggyback</span></div><div class="foot"><a class="more" href="/meetings/2026-04-06/IRy7YRveARo/">Read the report &middot; 18 findings</a><a class="more alt" href="/m/2026-04-06-regular/">Every topic</a></div></div></article><article class="mtg card" data-type="special" data-year="2026" data-status="s-none" data-tags=""><div class="pic"><div class="ph special"><b>4</b><span>Apr &middot; Video coming</span></div><span class="when">Sat, Apr 4</span><span class="chip s-none cov">Not covered yet</span></div><div class="bd"><div class="top"><span class="chip type special">Special Called Meeting</span></div><h3><a href="https://www.collegeparkga.gov/AgendaCenter" target="_blank" rel="noopener">Special Called Meeting, April 4</a></h3><div class="none">Agenda posted by the city. Not covered yet.</div></div></article></div></section><section class="month"><h2>March 2026</h2><div class="cards"><article class="mtg card" data-type="workshop" data-year="2026" data-status="s-log" data-tags="DMO / Destination College Park|Taxes and fees|Airport and Aerotropolis|Economic development and business|Contracts and procurement|Budget and audit|Mayor and council powers|Ordinances and charter|City attorney and legal fees|City manager|Personnel and pay|Zoning and land use|Parks, recreation and events|Meeting procedure"><div class="pic"><img src="/assets/thumbs/OLHwDrLJ7J0-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Mar 23</span><span class="chip s-log cov">Full log</span></div><div class="bd"><div class="top"><span class="chip type workshop">Workshop</span></div><h3><a href="/meetings/2026-03-25/OLHwDrLJ7J0/">$2.4 Million DMO Can&#x27;t Answer Basic Questions</a></h3><p class="dek">College Park&#x27;s destination marketing org takes millions but can&#x27;t provide budgets, business lists, or World Cup plans.</p><div class="inside"><b>Also inside</b><span>World Cup Plans Exclude College Park Residents</span><span>Council Proposes Unanimous Vote Requirement for Any Spending</span></div><div class="foot"><a class="more" href="/meetings/2026-03-25/OLHwDrLJ7J0/">Read the report &middot; 19 findings</a><a class="more alt" href="/m/2026-03-23-workshop/">Every topic</a></div></div></article><article class="mtg card" data-type="regular" data-year="2026" data-status="s-log" data-tags="Contracts and procurement|GICC / convention center|City attorney and legal fees|Budget and audit|Mayor and council powers|Ordinances and charter|Meeting procedure|Taxes and fees|Economic development and business|Parks, recreation and events|Zoning and land use|Housing and development|Transportation and MARTA|Airport and Aerotropolis|Power and utilities|Public works, water and sewer|Police and public safety|Personnel and pay|City manager|Chelsea Gardens|Open records and transparency|Lawsuits|Grants|Seniors|Youth and schools|Elections|Proclamations and recognitions|Executive session"><div class="pic"><img src="/assets/thumbs/AWJmXB6IoR8-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Mar 23</span><span class="chip s-log cov">Full log</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="/meetings/2026-03-23/AWJmXB6IoR8/">Gay storms out, alleges &#x27;coordinated action&#x27; conspiracy</a></h3><p class="dek">Senior councilman flees meeting, issues explosive statement claiming harassment by colleagues</p><div class="inside"><b>Also inside</b><span>$4.8M roof repair blocked for violating bidding laws</span><span>McKenzie accuses mayor of &#x27;attacking black women&#x27;</span></div><div class="foot"><a class="more" href="/meetings/2026-03-23/AWJmXB6IoR8/">Read the report &middot; 29 findings</a><a class="more alt" href="/m/2026-03-23-regular/">Every topic</a></div></div></article><article class="mtg card" data-type="special" data-year="2026" data-status="s-none" data-tags=""><div class="pic"><div class="ph special"><b>20</b><span>Mar &middot; Video coming</span></div><span class="when">Fri, Mar 20</span><span class="chip s-none cov">Not covered yet</span></div><div class="bd"><div class="top"><span class="chip type special">Special Called Meeting</span></div><h3><a href="https://www.collegeparkga.gov/AgendaCenter" target="_blank" rel="noopener">Special Called Meeting, March 20</a></h3><div class="none">Agenda posted by the city. Not covered yet.</div></div></article><article class="mtg card" data-type="bida" data-year="2026" data-status="s-log" data-tags="BIDA|Six West|Budget and audit|Contracts and procurement|Economic development and business|Lawsuits|City attorney and legal fees|Ordinances and charter|Meeting procedure|GICC / convention center|Parks, recreation and events|Grants|Zoning and land use|Personnel and pay|City manager|Proclamations and recognitions|Executive session"><div class="pic"><img src="/assets/thumbs/4m5uq4CavoI-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Wed, Mar 11</span><span class="chip s-log cov">Full log</span></div><div class="bd"><div class="top"><span class="chip type bida">BIDA</span></div><h3><a href="/meetings/2026-03-11/4m5uq4CavoI/">Board Member Alleges $925K in Fraud</a></h3><p class="dek">Jefferson claims city was &#x27;defrauded&#x27; of hundreds of thousands through illegal contracts and withdrawals</p><div class="inside"><b>Also inside</b><span>$9.7 Million Debt Bombshell Exposed</span><span>$18K Retreat Approved Despite $2,840 Budget</span></div><div class="foot"><a class="more" href="/meetings/2026-03-11/4m5uq4CavoI/">Read the report &middot; 25 findings</a><a class="more alt" href="/m/2026-03-11-bida/">Every topic</a></div></div></article><article class="mtg card" data-type="workshop" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/tE9MS-j04Cc-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Mar 2</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type workshop">Workshop</span></div><h3><a href="/meetings/2026-03-02/tE9MS-j04Cc/">Mayor Flags $8,500 Line Item as &#x27;Out of Line&#x27;</a></h3><p class="dek">Even the mayor couldn&#x27;t make the math work on an $8,500 fee buried inside a $30K retreat contract.</p><div class="inside"><b>Also inside</b><span>City Lets Tax-Delinquent Owner Join CID Anyway</span><span>Councilman Admits Years of Pitching Falls on Deaf Ears</span></div><div class="foot"><a class="more" href="/meetings/2026-03-02/tE9MS-j04Cc/">Read the report &middot; 12 findings</a></div></div></article><article class="mtg card" data-type="regular" data-year="2026" data-status="s-log" data-tags="Meeting procedure|Contracts and procurement|Budget and audit|Mayor and council powers|City manager|City attorney and legal fees|Personnel and pay|Housing and development|Zoning and land use|GICC / convention center|Airport and Aerotropolis|Taxes and fees|Parks, recreation and events|Public works, water and sewer|Youth and schools|Seniors|Ethics and censure|Open records and transparency|Public comment rules|Proclamations and recognitions|Executive session|Lawsuits"><div class="pic"><img src="/assets/thumbs/wupGM588Gnk-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Mar 2</span><span class="chip s-log cov">Full log</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="/meetings/2026-03-02/wupGM588Gnk/">Gay: &#x27;Don&#x27;t Be Scared of Money, Man&#x27;</a></h3><p class="dek">Council member compared city spending to Atlanta Botanical Garden&#x27;s $100M project</p><div class="inside"><b>Also inside</b><span>City Manager Admits $3K Funeral Spending Violation</span><span>Entire Consent Agenda Nuked Over Power Play</span></div><div class="foot"><a class="more" href="/meetings/2026-03-02/wupGM588Gnk/">Read the report &middot; 27 findings</a><a class="more alt" href="/m/2026-03-02-regular/">Every topic</a></div></div></article></div></section><section class="month"><h2>February 2026</h2><div class="cards"><article class="mtg card" data-type="workshop" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/arEYQDFrezM-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Feb 16</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type workshop">Workshop</span></div><h3><a href="/meetings/2026-02-16/arEYQDFrezM/">Councilman Predicts Audit Disaster, Nobody Disagrees</a></h3><p class="dek">A councilman said the quiet part out loud: the city&#x27;s books are a mess and an audit will prove it.</p><div class="inside"><b>Also inside</b><span>$6.1 Million &#x27;Budget Fix&#x27; Hides Another $5.4 Million Surprise</span><span>Botanical Garden Costs Balloon Past $9.6 Million in Silent Installments</span></div><div class="foot"><a class="more" href="/meetings/2026-02-16/arEYQDFrezM/">Read the report &middot; 15 findings</a></div></div></article><article class="mtg card" data-type="regular" data-year="2026" data-status="s-log" data-tags="Budget and audit|Contracts and procurement|GICC / convention center|Six West|City manager|Personnel and pay|Public comment rules|Ordinances and charter|Proclamations and recognitions|Taxes and fees|Transportation and MARTA|Parks, recreation and events|Seniors|Youth and schools|Airport and Aerotropolis|Economic development and business|Ethics and censure|Police and public safety|Public works, water and sewer|Meeting procedure|Executive session"><div class="pic"><img src="/assets/thumbs/Nhb0Xq9Ia6Q-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Feb 16</span><span class="chip s-log cov">Full log</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="/meetings/2026-02-16/Nhb0Xq9Ia6Q/">Resident Calls $6M Spending &#x27;Gambling Not Budgeting&#x27;</a></h3><p class="dek">Finance director admitted projects were approved from accounts that were never funded</p><div class="inside"><b>Also inside</b><span>Gay Delivers 15-Minute Rant Against &#x27;Jealous&#x27; Colleagues</span><span>Council Approves $6M Budget Transfer Without Discussion</span></div><div class="foot"><a class="more" href="/meetings/2026-02-16/Nhb0Xq9Ia6Q/">Read the report &middot; 24 findings</a><a class="more alt" href="/m/2026-02-16-regular/">Every topic</a></div></div></article><article class="mtg card" data-type="workshop" data-year="2026" data-status="s-video" data-tags=""><div class="pic"><img src="/assets/thumbs/T8pdwq-0HWI-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="play">&#9654; Video</span><span class="when">Mon, Feb 2</span><span class="chip s-video cov">Video only</span></div><div class="bd"><div class="top"><span class="chip type workshop">Workshop</span></div><h3><a href="https://www.youtube.com/watch?v=T8pdwq-0HWI" target="_blank" rel="noopener">Workshop, February 2</a></h3><div class="none">Video only. Not logged yet.</div></div></article><article class="mtg card" data-type="regular" data-year="2026" data-status="s-log" data-tags="Proclamations and recognitions|Contracts and procurement|Zoning and land use|Ordinances and charter|Housing and development|Youth and schools|Budget and audit|Public comment rules|Economic development and business|Meeting procedure|Historic preservation"><div class="pic"><img src="/assets/thumbs/9MenRbG9x6s-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Feb 2</span><span class="chip s-log cov">Full log</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="/meetings/2026-02-05/9MenRbG9x6s/">Resident Demands Action on Short-Term Rental Crisis</a></h3><p class="dek">42-year resident warns Airbnbs are destroying neighborhoods and driving up housing costs</p><div class="inside"><b>Also inside</b><span>Council Rubber-Stamps Major Procurement Without Discussion</span><span>Alcohol Distance Rules Debate Exposes Deep Divisions</span></div><div class="foot"><a class="more" href="/meetings/2026-02-05/9MenRbG9x6s/">Read the report &middot; 12 findings</a><a class="more alt" href="/m/2026-02-02-regular/">Every topic</a></div></div></article></div></section><section class="month"><h2>January 2026</h2><div class="cards"><article class="mtg card" data-type="workshop" data-year="2026" data-status="s-video" data-tags=""><div class="pic"><img src="/assets/thumbs/4WHZ4qS_XU8-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="play">&#9654; Video</span><span class="when">Tue, Jan 20</span><span class="chip s-video cov">Video only</span></div><div class="bd"><div class="top"><span class="chip type workshop">Workshop</span></div><h3><a href="https://www.youtube.com/watch?v=4WHZ4qS_XU8" target="_blank" rel="noopener">Workshop, January 20</a></h3><div class="none">Video only. Not logged yet.</div></div></article><article class="mtg card" data-type="regular" data-year="2026" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/CP3UuE5c2qY-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Tue, Jan 20</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="/meetings/2026-01-20/CP3UuE5c2qY/">$53K Consultant Contract Dies After Gay Says He&#x27;s Not Taken Seriously</a></h3><p class="dek">A consultant drove in from South Carolina to pitch a $53,727 contract — council abstained it to death after complaining about coordination.</p><div class="inside"><b>Also inside</b><span>$755,000 Rubber-Stamped With Zero Discussion</span><span>$145K Planning Contract Pulled From Consent, Passed Anyway</span></div><div class="foot"><a class="more" href="/meetings/2026-01-20/CP3UuE5c2qY/">Read the report &middot; 16 findings</a></div></div></article><article class="mtg card" data-type="retreat" data-year="2026" data-status="s-none" data-tags=""><div class="pic"><div class="ph retreat"><b>9</b><span>Jan &middot; Video coming</span></div><span class="when">Fri, Jan 9</span><span class="chip s-none cov">Not covered yet</span></div><div class="bd"><div class="top"><span class="chip type retreat">Council Retreat</span></div><h3><a href="https://www.collegeparkga.gov/AgendaCenter" target="_blank" rel="noopener">Council Retreat, January 9</a></h3><div class="none">Agenda posted by the city. Not covered yet.</div></div></article><article class="mtg card" data-type="workshop" data-year="2026" data-status="s-video" data-tags=""><div class="pic"><img src="/assets/thumbs/KROkc_6N0fE-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="play">&#9654; Video</span><span class="when">Mon, Jan 5</span><span class="chip s-video cov">Video only</span></div><div class="bd"><div class="top"><span class="chip type workshop">Workshop</span></div><h3><a href="https://www.youtube.com/watch?v=KROkc_6N0fE" target="_blank" rel="noopener">Workshop, January 5</a></h3><div class="none">Video only. Not logged yet.</div></div></article><article class="mtg card" data-type="regular" data-year="2026" data-status="s-video" data-tags=""><div class="pic"><img src="/assets/thumbs/LOfQsdVgfrg-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="play">&#9654; Video</span><span class="when">Mon, Jan 5</span><span class="chip s-video cov">Video only</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="https://www.youtube.com/watch?v=LOfQsdVgfrg" target="_blank" rel="noopener">Regular Session, January 5</a></h3><div class="none">Video only. Not logged yet.</div></div></article></div></section><section class="month"><h2>November 2025</h2><div class="cards"><article class="mtg card" data-type="regular" data-year="2025" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/szlehD0eLgg-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Nov 17</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="/meetings/2024-11-18/szlehD0eLgg/">$620,000 In City Funds Walk Out Door</a></h3><p class="dek">Council member alleges former city manager approved $620,000 payment without council authorization.</p><div class="inside"><b>Also inside</b><span>Contract Modified Without Council Approval</span><span>Salary Items Added Then Removed Illegally</span></div><div class="foot"><a class="more" href="/meetings/2024-11-18/szlehD0eLgg/">Read the report &middot; 14 findings</a></div></div></article></div></section><section class="month"><h2>October 2025</h2><div class="cards"><article class="mtg card" data-type="workshop" data-year="2025" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/gUQfI0dFRno-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Oct 6</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type workshop">Workshop</span></div><h3><a href="/meetings/2024-10-16/gUQfI0dFRno/">City Commits to Unbudgeted $53,928 AI Project</a></h3><p class="dek">City approving annual AI chatbot system despite being an unbudgeted expense</p><div class="inside"><b>Also inside</b><span>Mayor Pledges Full $2,000 Church Event Coverage</span><span>HVAC Replacement Project Lacks Budget Approval</span></div><div class="foot"><a class="more" href="/meetings/2024-10-16/gUQfI0dFRno/">Read the report &middot; 10 findings</a></div></div></article><article class="mtg card" data-type="regular" data-year="2025" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/iLhI-r7uznc-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Oct 6</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="/meetings/2025-10-06/iLhI-r7uznc/">Mayor Challenges $10M+ Botanical Garden Spending</a></h3><p class="dek">Mayor warns council is committing over $10 million without feasibility study or operational plan.</p><div class="inside"><b>Also inside</b><span>Festival Receives $105K After Already Getting $100K</span><span>$787K Elevator Contract Lacks GSA Reimbursement</span></div><div class="foot"><a class="more" href="/meetings/2025-10-06/iLhI-r7uznc/">Read the report &middot; 16 findings</a></div></div></article></div></section><section class="month"><h2>August 2025</h2><div class="cards"><article class="mtg card" data-type="combined" data-year="2025" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/5aodkD3W0ZY-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Mon, Aug 4</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type combined">Workshop and Regular Session</span></div><h3><a href="/meetings/2025-08-04/5aodkD3W0ZY/">City Paid $2,814 For Unclear Security Services</a></h3><p class="dek">Quantum Security was paid nearly $3,000 for vague consulting work with no clear deliverables produced.</p><div class="inside"><b>Also inside</b><span>Airport Owes $61,229 In Late Penalties</span><span>Council Overrides Chair&#x27;s Meeting Control</span></div><div class="foot"><a class="more" href="/meetings/2025-08-04/5aodkD3W0ZY/">Read the report &middot; 14 findings</a></div></div></article></div></section><section class="month"><h2>July 2025</h2><div class="cards"><article class="mtg card" data-type="bida" data-year="2025" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/5GTwGmYdxxU-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Wed, Jul 9</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type bida">BIDA</span></div><h3><a href="/meetings/2025-01-XX/5GTwGmYdxxU/">BIDA Lost $471K in Broker Scandal</a></h3><p class="dek">Board member reveals city is out nearly half a million dollars due to unauthorized real estate deals</p><div class="inside"><b>Also inside</b><span>Vice Chair Signed Multiple Unauthorized Contracts</span><span>Motion to Remove Vice Chair Fails</span></div><div class="foot"><a class="more" href="/meetings/2025-01-XX/5GTwGmYdxxU/">Read the report &middot; 18 findings</a></div></div></article></div></section><section class="month"><h2>September 2024</h2><div class="cards"><article class="mtg card" data-type="regular" data-year="2024" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/qUCcR3xTWRg-mid.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Tue, Sep 3</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="/meetings/2024-09-03/qUCcR3xTWRg/">$2.8 Million Consent Agenda Rubber Stamp</a></h3><p class="dek">Council passed nearly $3 million in spending without a single question or debate.</p><div class="inside"><b>Also inside</b><span>Mystery $183K Tractor Purchase Not Budgeted</span><span>Mayor Cuts Off Council Members Mid-Sentence</span></div><div class="foot"><a class="more" href="/meetings/2024-09-03/qUCcR3xTWRg/">Read the report &middot; 36 findings</a></div></div></article></div></section><section class="month"><h2>June 2024</h2><div class="cards"><article class="mtg card" data-type="regular" data-year="2024" data-status="s-page" data-tags=""><div class="pic"><img src="/assets/thumbs/hQGRTR_dZ9k-pick.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="when">Tue, Jun 11</span><span class="chip s-page cov">Findings page</span></div><div class="bd"><div class="top"><span class="chip type regular">Regular Session</span></div><h3><a href="/meetings/2024-06-11/hQGRTR/">$471K Paid on &#x27;Scam&#x27; Real Estate Deal</a></h3><p class="dek">BIDA paid Keller Williams nearly half a million for work on property transfers that weren&#x27;t even sales.</p><div class="inside"><b>Also inside</b><span>Chair Signed $471K Contract Without Board Vote</span><span>PMG Gets $14.2M Deal in Phased Payments</span></div><div class="foot"><a class="more" href="/meetings/2024-06-11/hQGRTR/">Read the report &middot; 22 findings</a></div></div></article></div></section></div>
-<!-- The admin app adds a card after the next line when it publishes a meeting. This page is
-     rebuilt from data/meetings.json right after, so the card below is never shown. -->
-<div class="grid" hidden></div>
-</div>
-<script>
-(function(){
-  var q=document.getElementById('q'),fy=document.getElementById('fy'),ft=document.getElementById('ft'),
-      fg=document.getElementById('fg'),fs=document.getElementById('fs'),res=document.getElementById('results'),
-      counts=document.getElementById('counts'),fbtn=document.getElementById('fbtn'),fpanel=document.getElementById('fpanel'),
-      fclear=document.getElementById('fclear'),tools=document.querySelector('.tools'),idx=null,loading=null;
-  var mtgs=[].slice.call(document.querySelectorAll('.mtg'));
-  var sel={y:fy,t:ft,g:fg,c:fs};
-  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-  function saveUrl(){
-    try{
-      var p=new URLSearchParams();
-      if(q.value.trim())p.set('q',q.value.trim());
-      Object.keys(sel).forEach(function(k){if(sel[k].value)p.set(k,sel[k].value);});
-      var s=p.toString();
-      history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash);
-    }catch(e){}
-  }
-  function filter(){
-    var n=0,active=0;
-    Object.keys(sel).forEach(function(k){if(sel[k].value)active++;});
-    mtgs.forEach(function(m){
-      var t=m.dataset.type;
-      var ok=(!fy.value||m.dataset.year===fy.value)
-        &&(!ft.value||t===ft.value||(t==='combined'&&(ft.value==='workshop'||ft.value==='regular')))
-        &&(!fs.value||m.dataset.status===fs.value)
-        &&(!fg.value||m.dataset.tags.split('|').indexOf(fg.value)>-1);
-      m.classList.toggle('hidden',!ok); if(ok)n++;
-    });
-    document.querySelectorAll('.month').forEach(function(s){s.classList.toggle('hidden',!s.querySelector('.mtg:not(.hidden)'));});
-    counts.textContent=active?(n+(n===1?' meeting matches':' meetings match')+' your filters'):counts.dataset.all;
-    fbtn.textContent=active?'Filters ('+active+')':'Filters';
-    fclear.classList.toggle('hidden',!active);
-  }
-  function load(){
-    if(idx)return Promise.resolve(idx);
-    if(!loading)loading=fetch('/data/search.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
-      .then(function(j){idx=j;return j;},function(e){loading=null;throw e;});
-    return loading;
-  }
-  function show(h){res.innerHTML=h;res.classList.remove('hidden');}
-  function search(){
-    var t=q.value.trim().toLowerCase();
-    saveUrl();
-    if(t.length<3){res.classList.add('hidden');res.innerHTML='';return;}
-    if(!idx)show('<div class="msg">Loading every topic...</div>');
-    load().then(function(){
-      if(q.value.trim().toLowerCase()!==t)return;
-      var words=t.split(/\s+/);
-      var hits=idx.filter(function(r){return words.every(function(w){return r.s.indexOf(w)>-1;});}).slice(0,60);
-      if(!hits.length){show('<div class="msg">No moments match \u201c'+esc(q.value.trim())+'\u201d. Try fewer words or another spelling.</div>');return;}
-      show('<h2>'+hits.length+(hits.length===60?'+':'')+(hits.length===1?' moment matches':' moments match')+'</h2>'+hits.map(function(r){
-        return '<div class="hit"><a class="t" href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.time)+'</a>'+
-          '<a href="/m/'+esc(r.m)+'/">'+esc(r.d)+', '+esc(r.k)+'</a><div><strong>'+esc(r.topic)+'</strong>: '+esc(r.what)+'</div></div>';
-      }).join(''));
-    },function(){show('<div class="msg">Search could not load. Check your connection and try again.</div>');});
-  }
-  Object.keys(sel).forEach(function(k){sel[k].addEventListener('change',function(){filter();saveUrl();});});
-  var tm;q.addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(search,150);});
-  q.addEventListener('focus',function(){load().catch(function(){});},{once:true});
-  fbtn.addEventListener('click',function(){
-    var open=fbtn.getAttribute('aria-expanded')!=='true';
-    fbtn.setAttribute('aria-expanded',open);fpanel.classList.toggle('open',open);
-    if(open)fy.focus();
-  });
-  fclear.addEventListener('click',function(){Object.keys(sel).forEach(function(k){sel[k].value='';});filter();saveUrl();q.focus();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&fpanel.classList.contains('open')){fbtn.click();fbtn.focus();}});
-  if('IntersectionObserver' in window){
-    new IntersectionObserver(function(e){tools.classList.toggle('stuck',!e[0].isIntersecting);}).observe(document.querySelector('.tools-edge'));
-  }
-  try{
-    var p=new URLSearchParams(location.search);
-    Object.keys(sel).forEach(function(k){var v=p.get(k);if(v&&[].some.call(sel[k].options,function(o){return o.value===v;}))sel[k].value=v;});
-    if(p.get('q')){q.value=p.get('q');}
-  }catch(e){}
-  filter();
-  if(q.value)search();
-})();
-</script>
-</main>
-<a class="totop" href="#top" aria-label="Back to top">&uarr; Top</a>
-<div class="footer">CouncilWatch.app, civic accountability through transparency</div>
-<script>
-(function(){
-  var b=document.querySelector('.totop');if(!b)return;
-  var on=false;
-  function f(){var s=window.scrollY>window.innerHeight*1.5;if(s!==on){on=s;b.classList.toggle('on',s);}}
-  window.addEventListener('scroll',f,{passive:true});f();
-})();
-</script>
-<script src="/assets/notice.js" defer></script></body>
+<div class="footer">CouncilWatch.app — Civic accountability through transparency</div>
+</body>
 </html>
