@@ -43,15 +43,33 @@ jobs:
 
       - name: Commit the rebuilt pages
         run: |
-          if git diff --quiet -- data index.html m topics assets meetings && [ -z "$(git ls-files --others --exclude-standard m topics assets meetings)" ]; then
-            echo "Pages already up to date."
-            exit 0
-          fi
           git config user.name "CouncilWatch watcher"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # build_index.py also adds a notice to newly published pages under
-          # meetings/, so those must be committed too or the pull below fails.
-          git add data/meetings.json data/search.json index.html m topics assets/thumbs meetings
-          git commit -m "Rebuild the site pages after a publish"
-          git pull --rebase --autostash --quiet
-          git push
+          changed() {
+            ! git diff --quiet -- data index.html m topics assets meetings || [ -n "$(git ls-files --others --exclude-standard m topics assets meetings)" ]
+          }
+          # The admin app pushes about 40 commits per publish, so main often
+          # moves while this job runs. Instead of rebasing (which conflicts on
+          # index.html), start again from the newest main and rebuild, up to
+          # 4 tries. If every try loses the race, a newer push has already
+          # queued its own rebuild, so stop without failing.
+          for try in 1 2 3 4; do
+            if ! changed; then
+              echo "Pages already up to date."
+              exit 0
+            fi
+            # build_index.py also adds a notice to newly published pages under
+            # meetings/, so those are committed too.
+            git add data/meetings.json data/search.json index.html m topics assets/thumbs meetings
+            git commit -q -m "Rebuild the site pages after a publish"
+            if git push -q; then
+              echo "Pushed on try $try."
+              exit 0
+            fi
+            echo "Main moved during try $try; rebuilding from the newest main."
+            sleep $((try * 15))
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            python3 scripts/build_index.py
+          done
+          echo "::warning::Main kept moving; the next push will rebuild the pages."
