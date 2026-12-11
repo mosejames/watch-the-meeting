@@ -85,13 +85,13 @@ jobs:
       - name: Commit the meetings list and index
         if: github.event_name != 'pull_request'
         run: |
-          if git diff --quiet -- data index.html m topics assets && [ -z "$(git ls-files --others --exclude-standard m topics assets)" ]; then
+          if git diff --quiet -- data index.html m topics assets meetings && [ -z "$(git ls-files --others --exclude-standard m topics assets meetings)" ]; then
             echo "Nothing new."
             exit 0
           fi
           git config user.name "CouncilWatch watcher"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/meetings.json data/search.json index.html m topics assets/thumbs
+          git add data/meetings.json data/search.json index.html m topics assets/thumbs meetings
           git commit -m "Update the meetings list and pages from the city and YouTube"
           git push
 
