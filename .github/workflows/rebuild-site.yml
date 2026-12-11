@@ -43,13 +43,15 @@ jobs:
 
       - name: Commit the rebuilt pages
         run: |
-          if git diff --quiet -- data index.html m topics assets && [ -z "$(git ls-files --others --exclude-standard m topics assets)" ]; then
+          if git diff --quiet -- data index.html m topics assets meetings && [ -z "$(git ls-files --others --exclude-standard m topics assets meetings)" ]; then
             echo "Pages already up to date."
             exit 0
           fi
           git config user.name "CouncilWatch watcher"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/meetings.json data/search.json index.html m topics assets/thumbs
+          # build_index.py also adds a notice to newly published pages under
+          # meetings/, so those must be committed too or the pull below fails.
+          git add data/meetings.json data/search.json index.html m topics assets/thumbs meetings
           git commit -m "Rebuild the site pages after a publish"
-          git pull --rebase --quiet
+          git pull --rebase --autostash --quiet
           git push
