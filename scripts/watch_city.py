@@ -62,12 +62,26 @@ def text(s: str) -> str:
 
 # ---------- Agenda Center ----------
 
-def parse_agenda_center(page: str) -> list[dict]:
-    """Return one item per file link: {date, type, kind, url, label}.
+# Link text that says nothing about the file: the download menu on every row
+# reads "Agenda", including on packet rows.
+GENERIC_LABELS = {"", "agenda", "agenda pdf", "minutes", "previous versions", "download", "pdf"}
 
-    CivicPlus pages put each category under a heading and each file link at
-    /AgendaCenter/ViewFile/<Agenda|Minutes>/_MMDDYYYY-NNN (packets add
-    ?packet=true). We map every link to the nearest category heading above it.
+
+def clean_label(s: str) -> str:
+    s = re.sub(r"^agenda center file\s+", "", text(s), flags=re.I)
+    s = re.sub(r"\s*(opens in new window|pdf)$", "", s, flags=re.I).strip(" .-")
+    return "" if s.lower() in GENERIC_LABELS else s
+
+
+def parse_agenda_center(page: str) -> list[dict]:
+    """Return one item per city file: {date, type, kind, url, label, cancelled}.
+
+    CivicPlus pages put each category under a heading and each file at
+    /AgendaCenter/ViewFile/<Agenda|Minutes>/_MMDDYYYY-NNN. The same file is
+    linked several times in a row (its title, a "Minutes" icon, a download
+    menu that always says "Agenda"), so links are grouped by file and the
+    file's own title decides what it is. A packet is its own row whose title
+    says "Packet".
     """
     headings = []
     for m in re.finditer(r"<h2[^>]*>(.*?)</h2>", page, re.S | re.I):
@@ -80,9 +94,9 @@ def parse_agenda_center(page: str) -> list[dict]:
         else:
             headings.append((m.start(), None))
 
-    items = []
+    files = {}      # (MMDDYYYY, number) -> {type, labels, paths, cancelled}
     link_re = re.compile(
-        r'<a[^>]+href="(?P<href>/AgendaCenter/ViewFile/(?P<kind>Agenda|Minutes)/_(?P<d>\d{8})-\d+(?P<q>\?[^"]*)?)"[^>]*>(?P<label>.*?)</a>',
+        r'<a[^>]+href="/AgendaCenter/ViewFile/(?P<kind>Agenda|Minutes)/_(?P<d>\d{8})-(?P<n>\d+)(?:\?[^"]*)?"[^>]*>(?P<label>.*?)</a>',
         re.S | re.I)
     for m in link_re.finditer(page):
         typ = None
@@ -92,24 +106,34 @@ def parse_agenda_center(page: str) -> list[dict]:
             else:
                 break
         if not typ:
-            continue
-        d = m.group("d")
+            continue        # another board, or not under a council heading
+        f = files.setdefault((m.group("d"), m.group("n")), {"type": typ, "labels": [], "paths": set(), "cancelled": False})
+        f["paths"].add(m.group("kind").capitalize())
+        label = clean_label(m.group("label"))
+        if label:
+            f["labels"].append(label)
+        # the words right after the title link sometimes carry "Cancelled"
+        if text(page[m.end():m.end() + 300])[:80].lower().startswith("cancel"):
+            f["cancelled"] = True
+
+    items = []
+    for (d, n), f in files.items():
         try:
             iso = date(int(d[4:]), int(d[:2]), int(d[2:4])).isoformat()
         except ValueError:
             continue
-        label = text(m.group("label"))
-        q = (m.group("q") or "").lower()
-        kind = "minutes_url" if m.group("kind").lower() == "minutes" else (
-            "packet_url" if "packet" in q or "packet" in label.lower() else "agenda_url")
-        # the 60 characters after the link sometimes carry "Cancelled"
-        tail = text(page[m.end():m.end() + 300])[:80].lower()
-        items.append({
-            "date": iso, "type": typ, "kind": kind,
-            "url": CITY_BASE + html.unescape(m.group("href")),
-            "label": label,
-            "cancelled": "cancel" in label.lower() or tail.startswith("cancel"),
-        })
+        label = max(f["labels"], key=len) if f["labels"] else ""
+        low = label.lower()
+        # The city files retreats under Special Called Meeting.
+        typ = "retreat" if "retreat" in low else f["type"]
+        cancelled = f["cancelled"] or "cancel" in low
+        base = {"date": iso, "type": typ, "label": label, "cancelled": cancelled}
+        if "Minutes" in f["paths"]:
+            items.append({**base, "kind": "minutes_url", "url": f"{CITY_BASE}/AgendaCenter/ViewFile/Minutes/_{d}-{n}"})
+        if "Agenda" in f["paths"]:
+            kind = "packet_url" if "packet" in low else ("minutes_url" if "minutes" in low else "agenda_url")
+            if not (kind == "minutes_url" and "Minutes" in f["paths"]):
+                items.append({**base, "kind": kind, "url": f"{CITY_BASE}/AgendaCenter/ViewFile/Agenda/_{d}-{n}"})
     return items
 
 

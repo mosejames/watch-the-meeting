@@ -196,6 +196,13 @@ def load():
     for r in rows:
         r["slug"] = f'{r["date"]}-{r["type"]}'
         r["log"] = logs.get(r["slug"])
+    for r in rows:
+        t = r.get("transcript_text")
+        if t is None:
+            continue
+        if not (isinstance(t, dict) and t.get("path") == f'data/transcripts/{r["slug"]}.txt' and (ROOT / t["path"]).is_file()):
+            warnings.append(f'{r["slug"]}: transcript_text has no file at data/transcripts/{r["slug"]}.txt, so it is not shown.')
+            r.pop("transcript_text")
     for slug in logs:
         if not any(r["slug"] == slug for r in rows):
             warnings.append(f"log {slug} has no matching row in data/meetings.json")
@@ -295,6 +302,10 @@ HOME_CSS = """
 .card .inside{display:flex;flex-direction:column;gap:.3rem;font-size:.88rem;line-height:1.35;border-top:1px solid var(--line);padding-top:.55rem}
 .card .inside b{font-family:system-ui,sans-serif;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
 .card .inside span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#d8d8e0}
+.card .cityfiles{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:.1rem .9rem;font-family:system-ui,sans-serif;font-size:.8rem;border-top:1px solid var(--line);padding-top:.35rem}
+.card .cityfiles b{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.card .cityfiles a{display:inline-flex;align-items:center;min-height:44px;color:#c8c8d0;text-underline-offset:3px}
+.card .cityfiles span{color:var(--muted)}
 .card .foot{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:.2rem 1rem;margin-top:auto;padding-top:.3rem;font-family:system-ui,sans-serif;font-size:.85rem}
 .card .foot a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:600;color:#ff5b52}
 .card .foot a.alt{color:var(--muted);font-weight:500}
@@ -466,6 +477,15 @@ def meeting_card(r, types) -> str:
         body += '<div class="none">Video only. Not logged yet.</div>'
     else:
         body += '<div class="none">Agenda posted by the city. Not covered yet.</div>'
+    files = "".join(f'<a href="{esc(u)}" target="_blank" rel="noopener">{esc(lbl)}</a>' for lbl, u in city_docs(r))
+    n_ord = len(r.get("ordinances", []))
+    if n_ord:
+        files += f'<span>{n_ord} ordinance{"s" if n_ord > 1 else ""}</span>'
+    if files:
+        body += f'<div class="cityfiles"><b>City files</b>{files}</div>'
+    if r.get("transcript_text") and not has_timed_transcript(r):
+        body += (f'<div class="cityfiles"><b>Transcript</b><a href="/m/{esc(r["slug"])}/transcript/">Read the text</a>'
+                 '<span>no time marks</span></div>')
     return (f'<article class="mtg card" data-type="{esc(r["type"])}" data-year="{d[:4]}" data-status="{cls}" '
             f'data-tags="{esc("|".join(lg["tags"]) if lg else "")}">'
             f'<div class="pic">{img}<span class="when">{nice_date(d, "%a, %b %-d")}</span>'
@@ -601,6 +621,150 @@ LINK_LABELS = (("agenda", "City agenda"), ("packet", "Agenda packet"), ("minutes
                ("regular_minutes", "Minutes"))
 
 
+SOURCE_HOSTS = ("collegeparkga.gov", "municode.com")      # where a city document may live
+PART_NAMES = {"workshop": "Workshop", "regular": "Regular session"}
+
+
+def city_docs(r) -> list:
+    """The city's own documents for a meeting, as (label, link) in reading
+    order: agenda, packet, minutes, then minutes printed in a later packet."""
+    links = r.get("links", {})
+    out = [(label, links[k]) for k, label in LINK_LABELS if links.get(k)]
+    for m in r.get("minutes_in", []):
+        if not m.get("url"):
+            continue
+        name = f'{PART_NAMES[m["part"]].split()[0]} minutes' if m.get("part") in PART_NAMES else "Minutes"
+        label = f'{name}, in the {nice_date(m.get("packet_date", ""), "%b %-d")} packet'
+        if m.get("page"):
+            label += f' (p. {m["page"]})'
+        out.append((label, m["url"] + (f'#page={m["page"]}' if m.get("page") else "")))
+    return out
+
+
+def ordinance_list(r) -> str:
+    """Ordinances taken up at a meeting, as a list. Empty when none are recorded."""
+    items = []
+    for o in r.get("ordinances", []):
+        name = f'Ordinance {esc(o.get("number", ""))}' + (f': {esc(o["title"])}' if o.get("title") else "")
+        if o.get("url"):
+            href = o["url"] + (f'#page={o["page"]}' if o.get("page") else "")
+            name = f'<a href="{esc(href)}" target="_blank" rel="noopener">{name}</a>'
+        elif o.get("page"):
+            name += f' <span class="muted small">(packet p. {esc(o["page"])})</span>'
+        items.append(f"<li>{name}</li>")
+    return f'<ul class="plain">{"".join(items)}</ul>' if items else ""
+
+
+TEXT_CSS = """
+.ttext{margin-top:1.5rem;max-width:68ch}
+.ttext .tp{margin:0 0 1.05rem;line-height:1.75;font-size:1.02rem;overflow-wrap:anywhere}
+"""
+ORIGIN_NAMES = {"notebooklm": "NotebookLM", "youtube": "YouTube captions, copied by hand"}
+
+
+def has_timed_transcript(r) -> bool:
+    """True when the meeting's report has the full transcript with time marks."""
+    return bool(r.get("page")) and (ROOT / r["page"] / "transcript" / "index.html").exists()
+
+
+def paragraphs(text: str, size: int = 700) -> list:
+    """Split transcript text for reading. Machine captions arrive as one long
+    run of words, so long blocks are cut at a sentence end, or else a word end."""
+    out = []
+    for block in re.split(r"\n\s*\n", text.strip()):
+        block = re.sub(r"\s+", " ", block).strip()
+        while len(block) > size:
+            stop = max(block.rfind(". ", size // 2, size), block.rfind("? ", size // 2, size))
+            cut = stop + 1 if stop > 0 else block.rfind(" ", 0, size)
+            if cut <= 0:
+                cut = size
+            out.append(block[:cut].strip())
+            block = block[cut:].strip()
+        if block:
+            out.append(block)
+    return out
+
+
+def text_transcript_page(r, types, file_text: str) -> str:
+    """A meeting's words with no time marks, as a plain reading page."""
+    t = r["transcript_text"]
+    _, rule, words = file_text.partition("\n----\n")      # the file opens with a few lines saying what it is
+    words = words if rule else file_text
+    tname = types.get(r["type"], r["type"])
+    body_name = "College Park BIDA" if r["type"] == "bida" else "College Park City Council"
+    h = f'Transcript: {tname}, {nice_date(r["date"], "%B %-d, %Y")}'
+    docs = []
+    if r.get("video_id"):
+        docs.append(f'<a href="https://www.youtube.com/watch?v={esc(r["video_id"])}" target="_blank" rel="noopener">Watch the video</a>')
+    if r.get("page"):
+        docs.append(f'<a href="/{esc(r["page"])}">CouncilWatch findings</a>')
+    if r.get("log"):
+        docs.append(f'<a href="/m/{esc(r["slug"])}/">Every topic</a>')
+    for label, href in city_docs(r):
+        docs.append(f'<a href="{esc(href)}" target="_blank" rel="noopener">{esc(label)}</a>')
+    docs.append(f'<a href="/{esc(t["path"])}">Plain text file</a>')
+    origin = ORIGIN_NAMES.get(t.get("origin"), "another source")
+    caveat = (f"Text only. It has no time marks, so a line here can't be matched to its moment in the video. "
+              f"The words come from {origin}" + (f' (source: {t["title"]})' if t.get("title") else "")
+              + ". Machine captions can be wrong: check names, votes and figures against the city's minutes before quoting.")
+    parts = paragraphs(words)
+    count = sum(len(x.split()) for x in parts)
+    body = f"""<div class="wrap">
+<div class="sans small muted" style="margin-top:1.5rem"><a href="/">Meetings</a> / {nice_date(r["date"], "%Y")}</div>
+<h1>{esc(h)}</h1>
+<div class="muted">{esc(body_name)} &middot; {count:,} words</div>
+<div class="docs">{"".join(docs)}</div>
+<div class="caveat">{esc(caveat)}</div>
+<div class="ttext">{"".join(f'<p class="tp">{esc(x)}</p>' for x in parts)}</div>
+</div>"""
+    return shell(f"{h} | Council Watch", body,
+                 f"The words spoken at the {tname} College Park meeting on {nice_date(r['date'], '%B %-d, %Y')}, as text with no time marks.",
+                 extra_head=MEET_CSS + TEXT_CSS, nav="meetings")
+
+
+def _source_link_problem(url) -> str:
+    m = re.fullmatch(r"https://([A-Za-z0-9.-]+)(/[^\s\"'<>]*)?", url if isinstance(url, str) else "")
+    if not m:
+        return "is not a plain https link"
+    host = m.group(1).lower()
+    if not any(host == h or host.endswith("." + h) for h in SOURCE_HOSTS):
+        return f"points at {host}, not one of {', '.join(SOURCE_HOSTS)}"
+    return ""
+
+
+def check_sources(rows) -> list:
+    """Problems with the city-document fields in data/meetings.json. An empty
+    list means the data is fine. Run by --check, so a bad link can't merge."""
+    problems = []
+    known = {k for k, _ in LINK_LABELS}
+    for r in rows:
+        where = f'{r.get("date")} {r.get("type")}'
+        for k, url in (r.get("links") or {}).items():
+            if k not in known:
+                problems.append(f"{where}: links.{k} is not a kind this site knows ({', '.join(sorted(known))}).")
+            elif _source_link_problem(url):
+                problems.append(f"{where}: links.{k} {_source_link_problem(url)}.")
+        for m in r.get("minutes_in") or []:
+            pd = m.get("packet_date") if isinstance(m, dict) else None
+            if not (isinstance(pd, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", pd)):
+                problems.append(f"{where}: minutes_in needs a packet_date like 2026-12-14.")
+            elif pd <= str(r.get("date")):
+                problems.append(f"{where}: minutes_in packet_date {pd} must be after the meeting.")
+            elif _source_link_problem(m.get("url")):
+                problems.append(f"{where}: minutes_in link {_source_link_problem(m.get('url'))}.")
+        for o in r.get("ordinances") or []:
+            if not (isinstance(o, dict) and o.get("number")):
+                problems.append(f"{where}: an ordinance has no number.")
+            elif o.get("url") and _source_link_problem(o["url"]):
+                problems.append(f"{where}: ordinance {o['number']} link {_source_link_problem(o['url'])}.")
+        if r.get("transcript_text") is not None:
+            want = f'data/transcripts/{r.get("date")}-{r.get("type")}.txt'
+            t = r["transcript_text"]
+            if not isinstance(t, dict) or t.get("path") != want:
+                problems.append(f"{where}: transcript_text needs a path, and it must be {want}.")
+    return problems
+
+
 def meeting_page(r, types, logs) -> str:
     lg = r["log"]
     tname = types.get(r["type"], r["type"])
@@ -614,11 +778,11 @@ def meeting_page(r, types, logs) -> str:
         docs.append(f'<a href="/{esc(r["page"])}">CouncilWatch findings</a>')
         if (ROOT / r["page"] / "transcript" / "index.html").exists():
             docs.append(f'<a href="/{esc(r["page"])}transcript/">Transcript</a>')
-    links = r.get("links", {})
-    for k, label in LINK_LABELS:
-        if links.get(k):
-            docs.append(f'<a href="{esc(links[k])}" target="_blank" rel="noopener">{label}</a>')
-    if not links:
+    if r.get("transcript_text") and not has_timed_transcript(r):
+        docs.append(f'<a href="/m/{esc(r["slug"])}/transcript/">Transcript, text only</a>')
+    for label, href in city_docs(r):
+        docs.append(f'<a href="{esc(href)}" target="_blank" rel="noopener">{esc(label)}</a>')
+    if not city_docs(r):
         docs.append(f'<a href="{AGENDA}" target="_blank" rel="noopener">City Agenda Center</a>')
 
     caveat = ("Built from the meeting's auto-captions. Names and figures marked [?] were hard to hear; "
@@ -655,7 +819,8 @@ def meeting_page(r, types, logs) -> str:
     money = "".join(f"<li>{inline(v)}</li>" for v in lg["money"]) or "<li class='muted'>None captured.</li>"
     tagchips = "".join(f'<a class="chip" href="/topics/{slugify(t)}/">{esc(t)}</a>' for t in lg["tags"])
     sections = [("glance", "At a glance"), ("jump", "Jump to"), ("topics", f'Every topic ({len(lg["topics"])})'),
-                ("votes", "Votes"), ("money", "Money"), ("tags", "Topics")] + ([("related", "Related")] if related else [])
+                ("votes", "Votes"), ("money", "Money")] + ([("ordinances", "Ordinances")] if ordinance_list(r) else []) + [
+                ("tags", "Topics")] + ([("related", "Related")] if related else [])
     secnav = "".join(f'<li><a href="#{k}">{esc(v)}</a></li>' for k, v in sections)
     body = f"""<div class="wrap">
 <div class="sans small muted" style="margin-top:1.5rem"><a href="/">Meetings</a> / {nice_date(r["date"], "%Y")}</div>
@@ -673,7 +838,7 @@ def meeting_page(r, types, logs) -> str:
 <h2 id="votes">Votes</h2>
 <ul class="plain">{votes}</ul>
 <h2 id="money">Money mentioned</h2>
-<ul class="plain">{money}</ul>
+<ul class="plain">{money}</ul>{(chr(10) + '<h2 id="ordinances">Ordinances</h2>' + chr(10) + ordinance_list(r)) if ordinance_list(r) else ''}
 <h2 id="tags">Topics</h2>
 <div class="tags">{tagchips}</div>
 {('<h2 id="related">Related meetings</h2><div class="related">' + related + '</div>') if related else ''}
@@ -761,6 +926,10 @@ def build() -> tuple[dict, list]:
     for r in rows:
         if r.get("log"):
             pages[f'm/{r["slug"]}/index.html'] = meeting_page(r, types, logs)
+    for r in rows:
+        if r.get("transcript_text"):
+            text = (ROOT / r["transcript_text"]["path"]).read_text(encoding="utf-8")
+            pages[f'm/{r["slug"]}/transcript/index.html'] = text_transcript_page(r, types, text)
     pages.update(topic_pages(types, logs, threads))
     pages["data/search.json"] = json.dumps(search_index(types, logs), ensure_ascii=False,
                                            separators=(",", ":")) + "\n"
@@ -771,6 +940,11 @@ def main() -> None:
     pages, warnings = build()
     for w in warnings:
         print("warning:", w, file=sys.stderr)
+    problems = check_sources(json.loads((DATA / "meetings.json").read_text())["meetings"])
+    for w in problems:
+        print("data problem:", w, file=sys.stderr)
+    if problems and "--check" in sys.argv:
+        sys.exit(f"data/meetings.json has {len(problems)} problem(s) with city document links. Fix them and run again.")
     stale = [p for p, c in pages.items() if not (ROOT / p).exists() or (ROOT / p).read_text() != c]
     if "--check" in sys.argv:
         if stale:
