@@ -71,6 +71,6 @@
     {"date": "2026-11-02", "type": "workshop", "city": true, "video_id": "Wh4TPbWA2Yw"},
     {"date": "2026-11-16", "type": "regular", "city": true, "video_id": "VkcVcbHzdfs", "note": "No captions yet; transcript pending."},
     {"date": "2026-11-16", "type": "workshop", "city": true, "video_id": "uDT3YIuAR84", "title": "City of College Park Work Session and City Council Meeting - November 16, 2026", "note": "Full-length recording; the earlier ID Fle-uUIfcEk was a short stream fragment."},
-    {"date": "2026-12-14", "type": "combined", "city": false, "video_id": "R9F5rldYZc4", "title": "City of College Park - City Council Work Shop and Council Meeting - December 14, 2026"}
+    {"date": "2026-12-14", "type": "combined", "city": false, "video_id": "R9F5rldYZc4", "title": "City of College Park - City Council Work Shop and Council Meeting - December 14, 2026", "links": {"regular_packet": "https://www.collegeparkga.gov/AgendaCenter/ViewFile/Agenda/_12142026-542"}}
   ]
 }
