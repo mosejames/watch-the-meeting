@@ -34,6 +34,17 @@ All content sourced from the [City of College Park official YouTube channel](htt
 
 `data/meetings.json` is the list of every College Park meeting CouncilWatch tracks: one row per meeting, with the real date and type (regular session, workshop, special called, budget, retreat) taken from the city's Agenda Center or the YouTube title, and the CouncilWatch findings page when one exists. `scripts/watch_city.py` keeps it current every morning (see `.github/workflows/watch-city.yml`).
 
+A row can also carry the city's own documents for that meeting:
+
+- `links`: the agenda, packet and minutes files on the city's Agenda Center (`agenda`, `packet`, `minutes`; a combined workshop and regular row uses `workshop_` and `regular_` in front).
+- `minutes_in`: where the meeting's minutes are printed inside a later packet. The city puts the last meeting's minutes in the next packet, so this is often the first place they appear. Each entry has `packet_date`, `url`, and optionally `page` and `part` (`workshop` or `regular`).
+- `ordinances`: ordinances taken up at the meeting. Each has `number`, and optionally `title`, `url` and `page`.
+- `transcript_text`: the meeting's words as plain text with no time marks, for a meeting that has no full transcript here (for example text held in NotebookLM). The entry has `path` (always `data/transcripts/<date>-<type>.txt`), `timed: false`, `origin`, `words` and `added`. The file opens with a few lines saying what it is, a line of dashes, then the words. `build_index.py` turns it into a reading page at `m/<date>-<type>/transcript/`. It cannot link to moments in the video, and reports are never built from it.
+
+These show on the home page cards, on the `m/` meeting pages, and in a "City documents" box on each findings page (`assets/sources.js`). Links must be `https` on `collegeparkga.gov` or `municode.com`; `build_index.py --check` fails on anything else. The city's site turns away scripts, so `watch_city.py` often cannot read it. The dependable route is the Sources screen in the admin app, where links are pasted in from a browser, reviewed, and approved into this file.
+
+Tests: `python3 -m unittest discover -s tests`
+
 `data/logs/*.json` holds a log of each meeting: every topic in order with a timestamp link, votes, money mentioned and tags. Logs are written in the CouncilWatch Meeting Dossier format (markdown, kept in Google Drive) and imported with:
 
 ```

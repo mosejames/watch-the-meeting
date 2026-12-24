@@ -24,4 +24,13 @@
   var footer = document.querySelector('footer, .footer');
   if (footer && footer.parentNode) footer.parentNode.insertBefore(box, footer);
   else document.body.appendChild(box);
+
+  // Findings pages also list the city's own documents for their meeting
+  // (agenda, packet, minutes, ordinances) from data/meetings.json.
+  if (/^\/meetings\/[^\/]+\/[^\/]+\/$/.test(location.pathname)) {
+    var src = document.createElement('script');
+    src.src = '/assets/sources.js';
+    src.defer = true;
+    document.head.appendChild(src);
+  }
 })();
