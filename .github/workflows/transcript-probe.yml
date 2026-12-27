@@ -1,0 +1,26 @@
+name: Probe YouTube transcript access from GitHub
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/transcript-probe.yml"
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install --quiet yt-dlp
+      - name: Captions for the Nov 16 workshop
+        run: |
+          yt-dlp --skip-download --write-auto-subs --sub-langs en --sub-format json3 -o "cap/%(id)s.%(ext)s" "https://www.youtube.com/watch?v=Fle-uUIfcEk" || true
+          ls -la cap || true
+      - name: Captions for the Jan 5 meeting
+        run: |
+          yt-dlp --skip-download --write-auto-subs --write-subs --sub-langs en --list-subs "https://www.youtube.com/watch?v=LOfQsdVgfrg" | tail -20 || true
+      - name: Audio for the Jan 5 meeting
+        run: |
+          yt-dlp -f "bestaudio[ext=m4a]/bestaudio" -o "aud/%(id)s.%(ext)s" "https://www.youtube.com/watch?v=LOfQsdVgfrg" || true
+          ls -la aud || true
